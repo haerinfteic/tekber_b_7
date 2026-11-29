@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import '../services/supabase_service.dart';
 
 const _bg = Color(0xFFF8F9FB);
 const _primary = Color(0xFF0058BE);
@@ -51,9 +51,6 @@ String _rupiah(num v) {
   return out.toString();
 }
 
-String _dateOnly(DateTime d) =>
-    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
 class _Data {
   _Data(this.items, this.bookedToday);
   final List<Map<String, dynamic>> items;
@@ -62,6 +59,9 @@ class _Data {
 
 class DirektoriFasilitasPage extends StatefulWidget {
   const DirektoriFasilitasPage({super.key, this.initialCategory, this.onOpenFacility});
+
+  static const routeName = '/fasilitas';
+
   final String? initialCategory;
   // Dipanggil saat kartu ditekan; sambungkan ke halaman Detail Lapangan.
   final void Function(Map<String, dynamic> facility)? onOpenFacility;
@@ -72,8 +72,6 @@ class DirektoriFasilitasPage extends StatefulWidget {
 
 class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
   static const _pageSize = 6;
-  final _db = Supabase.instance.client;
-
   late String _category = widget.initialCategory ?? 'all';
   bool _onlyAvailable = false;
   bool? _indoor;
@@ -88,28 +86,16 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
   late Future<_Data> _future = _load();
 
   Future<_Data> _load() async {
-    var q = _db.from('facilities').select();
-    if (_appliedCategory != null) q = q.eq('category', _appliedCategory!);
-    if (_appliedIndoor != null) q = q.eq('is_indoor', _appliedIndoor!);
-
-    final ordered = switch (_appliedSort) {
-      'price_asc' => q.order('price_per_hour', ascending: true),
-      'price_desc' => q.order('price_per_hour', ascending: false),
-      _ => q.order('is_popular', ascending: false).order('rating', ascending: false),
-    };
-    final items = List<Map<String, dynamic>>.from(await ordered);
-
-    final slots = await _db
-        .from('booked_slots')
-        .select('facility_id')
-        .eq('slot_date', _dateOnly(DateTime.now()));
-    final booked = <String, int>{};
-    for (final s in slots) {
-      final id = s['facility_id'] as String;
-      booked[id] = (booked[id] ?? 0) + 1;
-    }
+    final items = await FasorService.getFacilities(
+      category: _appliedCategory,
+      indoor: _appliedIndoor,
+      sort: _appliedSort,
+    );
+    final booked = await FasorService.bookedCountsToday();
     return _Data(items, booked);
   }
+
+  void _reload() => setState(() => _future = _load());
 
   void _apply() => setState(() {
         _appliedCategory = _category == 'all' ? null : _category;
@@ -161,7 +147,14 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
                     else if (snap.hasError)
                       Padding(
                         padding: const EdgeInsets.all(24),
-                        child: Text('Gagal memuat: ${snap.error}'),
+                        child: Column(
+                          children: [
+                            Text('Gagal memuat data lapangan.\n${snap.error}',
+                                textAlign: TextAlign.center, style: _ts(14, c: _muted)),
+                            const SizedBox(height: 12),
+                            OutlinedButton(onPressed: _reload, child: const Text('Coba lagi')),
+                          ],
+                        ),
                       )
                     else
                       _grid(snap.data!),
