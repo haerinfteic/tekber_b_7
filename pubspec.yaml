@@ -38,6 +38,9 @@ dependencies:
   # Backend: autentikasi + database (sama dengan versi di playground)
   supabase_flutter: ^2.18.0
 
+  # Dipakai tema landing page (Riu)
+  google_fonts: ^6.3.3
+
   # Font Geist (dipakai lewat GoogleFonts.geistTextTheme)
 
 
@@ -65,6 +68,11 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/icons/
+    - assets/logos/
+    - assets/images/landing/
+    - assets/images/facilities/
+    - assets/references/
 
   fonts:
     - family: Geist
