@@ -249,9 +249,7 @@ class _BookingCardState extends State<BookingCard> {
         decoration: BoxDecoration(
           color: AppColors.background,
           borderRadius: BorderRadius.circular(4),
-          border: Border.all(
-            color: _calendarOpen ? AppColors.primary : AppColors.border,
-          ),
+          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           children: [
@@ -593,7 +591,8 @@ class _MonthCalendarState extends State<_MonthCalendar> {
               '$day',
               style: TextStyle(
                 fontSize: 11,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                // Desain: tanggal yang bisa dipilih tebal, tanggal lampau normal.
+                fontWeight: disabled ? FontWeight.w400 : FontWeight.w700,
                 color: isSelected ? Colors.white : color,
               ),
             ),
