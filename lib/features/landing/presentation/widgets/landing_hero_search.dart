@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../data/landing_repository.dart';
 
 class LandingHeroSearch extends StatefulWidget {
   const LandingHeroSearch({super.key});
@@ -10,9 +11,115 @@ class LandingHeroSearch extends StatefulWidget {
 }
 
 class _LandingHeroSearchState extends State<LandingHeroSearch> {
-  final List<String> _sports = const ['Badminton', 'Futsal', 'Basket', 'Tenis', 'Voli'];
-  String? _selectedSport;
+  List<SportCategory> _sports = [];
+  SportCategory? _selectedSport;
   DateTime? _selectedDate;
+  bool _searching = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSports();
+  }
+
+  Future<void> _loadSports() async {
+    try {
+      final data = await LandingRepository.getCategories();
+      if (mounted) setState(() => _sports = data);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal memuat cabang olahraga: $e')),
+      );
+    }
+  }
+
+  Future<void> _search() async {
+    final sport = _selectedSport;
+    final date = _selectedDate;
+    if (sport == null || date == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pilih cabang olahraga dan tanggal dulu')),
+      );
+      return;
+    }
+    setState(() => _searching = true);
+    try {
+      final results = await LandingRepository.searchFacilities(
+        category: sport.slug,
+        date: date,
+      );
+      if (!mounted) return;
+      // TODO: arahkan ke halaman Direktori Fasilitas (kirim sport.slug & date)
+      // setelah route-nya disepakati dengan pemilik halaman tersebut.
+      _showResults(sport, date, results);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal mencari lapangan: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _searching = false);
+    }
+  }
+
+  void _showResults(SportCategory sport, DateTime date, List<Map<String, dynamic>> results) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.white,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: Text(
+                    '${sport.name} · ${_formatDate(date)}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                if (results.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text('Belum ada lapangan untuk cabang ini.'),
+                  )
+                else
+                  Flexible(
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: [
+                        for (final f in results)
+                          ListTile(
+                            title: Text(f['name'] as String),
+                            subtitle: Text(
+                              (f['free_hours'] as int) > 0
+                                  ? '${f['free_hours']} jam tersedia'
+                                  : 'Penuh pada tanggal ini',
+                            ),
+                            trailing: Text('Rp ${f['price_per_hour']}/jam'),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   String _formatDate(DateTime date) {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -98,7 +205,7 @@ class _LandingHeroSearchState extends State<LandingHeroSearch> {
                       const SizedBox(height: 4),
                       _SelectBox(
                         hint: 'Pilih Olahraga',
-                        value: _selectedSport,
+                        value: _selectedSport?.name,
                         trailingIcon: const Icon(Icons.keyboard_arrow_down, size: 16, color: AppColors.iconMuted),
                         onTap: _showSportPicker,
                       ),
@@ -133,7 +240,7 @@ class _LandingHeroSearchState extends State<LandingHeroSearch> {
                   child: SizedBox(
                     height: 40,
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: _searching ? null : _search,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: AppColors.white,
@@ -216,13 +323,13 @@ class _LandingHeroSearchState extends State<LandingHeroSearch> {
                 for (final sport in _sports)
                   ListTile(
                     title: Text(
-                      sport,
+                      sport.name,
                       style: const TextStyle(
                         fontSize: 14,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    trailing: _selectedSport == sport
+                    trailing: _selectedSport?.slug == sport.slug
                         ? const Icon(Icons.check, color: AppColors.primary)
                         : null,
                     onTap: () {
