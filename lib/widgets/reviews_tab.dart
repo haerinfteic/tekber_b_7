@@ -17,21 +17,32 @@ class ReviewsTab extends StatelessWidget {
       children: [
         _RatingSummary(facility: facility),
         const SizedBox(height: 24),
-        for (final review in facility.reviews) _ReviewItem(review: review),
-        const SizedBox(height: 8),
-        Center(
-          child: TextButton(
-            onPressed: onSeeAll ?? () {},
-            child: const Text(
-              'Lihat Semua Ulasan',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: AppColors.primary,
+        if (facility.reviews.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(
+              child: Text(
+                'Belum ada ulasan untuk lapangan ini.',
+                style: TextStyle(color: AppColors.textMuted),
               ),
             ),
           ),
-        ),
+        for (final review in facility.reviews) _ReviewItem(review: review),
+        const SizedBox(height: 8),
+        if (facility.reviews.isNotEmpty)
+          Center(
+            child: TextButton(
+              onPressed: onSeeAll ?? () {},
+              child: const Text(
+                'Lihat Semua Ulasan',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -81,13 +92,15 @@ class _RatingSummary extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          for (var star = 5; star >= 1; star--)
-            _BreakdownRow(
-              star: star,
-              count: facility.ratingBreakdown[star] ?? 0,
-              total: facility.reviewCount,
-            ),
+          if (facility.ratingBreakdown.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            for (var star = 5; star >= 1; star--)
+              _BreakdownRow(
+                star: star,
+                count: facility.ratingBreakdown[star] ?? 0,
+                total: facility.ratingBreakdown.values.fold(0, (a, b) => a + b),
+              ),
+          ],
         ],
       ),
     );
@@ -214,8 +227,8 @@ class StarRating extends StatelessWidget {
             rating >= i + 1
                 ? Icons.star
                 : rating >= i + 0.5
-                    ? Icons.star_half
-                    : Icons.star_border,
+                ? Icons.star_half
+                : Icons.star_border,
             size: size,
             color: AppColors.primary,
           ),

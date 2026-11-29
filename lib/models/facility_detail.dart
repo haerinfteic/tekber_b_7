@@ -11,12 +11,27 @@ class OtherFacility {
     required this.name,
     required this.pricePerHour,
     required this.imageAsset,
+    this.row,
   });
+
+  /// Dari baris tabel `facilities` di Supabase.
+  factory OtherFacility.fromRow(Map<String, dynamic> row) => OtherFacility(
+    venue: (row['location'] ?? '') as String,
+    name: (row['name'] ?? '') as String,
+    pricePerHour: (row['price_per_hour'] as num? ?? 0).toInt(),
+    imageAsset: (row['image_url'] ?? '') as String,
+    row: row,
+  );
 
   final String venue;
   final String name;
   final int pricePerHour;
+
+  /// Path aset (`assets/...`) atau URL `http(s)://`.
   final String imageAsset;
+
+  /// Baris asli dari Supabase, dipakai untuk membuka detailnya.
+  final Map<String, dynamic>? row;
 }
 
 class FacilityReview {
@@ -27,14 +42,38 @@ class FacilityReview {
     required this.comment,
   });
 
+  /// Dari baris tabel `reviews` (lihat supabase/migrations/004_detail_lapangan.sql).
+  factory FacilityReview.fromRow(Map<String, dynamic> row) => FacilityReview(
+    author: (row['author_name'] ?? 'Pengguna') as String,
+    timeAgo: _timeAgo(DateTime.tryParse('${row['created_at']}')),
+    rating: (row['rating'] as num? ?? 0).toInt(),
+    comment: (row['comment'] ?? '') as String,
+  );
+
   final String author;
   final String timeAgo;
   final int rating;
   final String comment;
+
+  static String _timeAgo(DateTime? at) {
+    if (at == null) return '';
+    final diff = DateTime.now().difference(at.toLocal());
+    if (diff.inDays >= 30) return '${diff.inDays ~/ 30} bulan yang lalu';
+    if (diff.inDays >= 7) return '${diff.inDays ~/ 7} minggu yang lalu';
+    if (diff.inDays >= 1) return '${diff.inDays} hari yang lalu';
+    if (diff.inHours >= 1) return '${diff.inHours} jam yang lalu';
+    return 'Baru saja';
+  }
 }
+
+List<String> _strings(dynamic v) =>
+    v is List ? v.map((e) => '$e').toList() : const [];
 
 class FacilityDetail {
   const FacilityDetail({
+    this.id,
+    this.openHour = 8,
+    this.closeHour = 20,
     required this.name,
     required this.rating,
     required this.reviewCount,
@@ -53,6 +92,48 @@ class FacilityDetail {
     required this.ratingBreakdown,
     required this.reviews,
   });
+
+  /// Dari baris tabel `facilities` di Supabase (+ data pendukung).
+  factory FacilityDetail.fromRow(
+    Map<String, dynamic> row, {
+    List<Map<String, dynamic>> others = const [],
+    List<Map<String, dynamic>> reviews = const [],
+  }) {
+    final breakdown = <int, int>{};
+    for (final r in reviews) {
+      final star = (r['rating'] as num? ?? 0).toInt();
+      breakdown[star] = (breakdown[star] ?? 0) + 1;
+    }
+    return FacilityDetail(
+      id: row['id'] as String?,
+      name: (row['name'] ?? '') as String,
+      rating: (row['rating'] as num? ?? 0).toDouble(),
+      reviewCount: (row['review_count'] as num? ?? reviews.length).toInt(),
+      location: (row['address'] ?? row['location'] ?? '') as String,
+      imageAsset: (row['image_url'] ?? '') as String,
+      description: (row['description'] ?? '') as String,
+      size: (row['size_text'] ?? '-') as String,
+      capacity: (row['capacity_text'] ?? '-') as String,
+      lighting: (row['lighting_text'] ?? '-') as String,
+      pricePerHour: (row['price_per_hour'] as num? ?? 0).toInt(),
+      serviceFee: (row['service_fee'] as num? ?? 5000).toInt(),
+      openHour: (row['open_hour'] as num? ?? 8).toInt(),
+      closeHour: (row['close_hour'] as num? ?? 20).toInt(),
+      mainFacilities: _strings(row['amenities']),
+      supportFacilities: _strings(row['support_amenities']),
+      rules: _strings(row['rules']),
+      otherFacilities: others.map(OtherFacility.fromRow).toList(),
+      ratingBreakdown: breakdown,
+      reviews: reviews.map(FacilityReview.fromRow).toList(),
+    );
+  }
+
+  /// `null` untuk data contoh (tidak tersambung ke Supabase).
+  final String? id;
+
+  /// Jam buka/tutup; slot yang bisa dipesan = openHour .. closeHour-1.
+  final int openHour;
+  final int closeHour;
 
   final String name;
   final double rating;

@@ -4,6 +4,7 @@ import '../models/facility_detail.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_navbar.dart';
 import '../widgets/description_tab.dart';
+import '../widgets/facility_image.dart';
 import '../widgets/info_list_card.dart';
 import '../widgets/reviews_tab.dart';
 
@@ -11,24 +12,33 @@ enum FacilityTab { deskripsi, fasilitas, peraturan, ulasan }
 
 extension on FacilityTab {
   String get label => switch (this) {
-        FacilityTab.deskripsi => 'Deskripsi',
-        FacilityTab.fasilitas => 'Fasilitas',
-        FacilityTab.peraturan => 'Peraturan',
-        FacilityTab.ulasan => 'Ulasan',
-      };
+    FacilityTab.deskripsi => 'Deskripsi',
+    FacilityTab.fasilitas => 'Fasilitas',
+    FacilityTab.peraturan => 'Peraturan',
+    FacilityTab.ulasan => 'Ulasan',
+  };
 }
 
-/// Screen Detail Lapangan dengan 4 tab: Deskripsi (booking), Fasilitas,
-/// Peraturan, dan Ulasan.
+/// Tampilan Detail Lapangan dengan 4 tab: Deskripsi (booking), Fasilitas,
+/// Peraturan, dan Ulasan. Murni UI; data & aksi Supabase diberikan oleh
+/// `FacilityDetailPage` (lihat facility_detail_page.dart).
 class FacilityDetailScreen extends StatefulWidget {
   const FacilityDetailScreen({
     super.key,
     this.facility = FacilityDetail.stadionUtamaIts,
     this.initialTab = FacilityTab.deskripsi,
+    this.onBook,
+    this.bookedHoursFor,
+    this.onOpenOther,
   });
 
   final FacilityDetail facility;
   final FacilityTab initialTab;
+  final Future<bool> Function(DateTime date, int hour)? onBook;
+  final Stream<Set<int>> Function(DateTime date)? bookedHoursFor;
+
+  /// Dipanggil saat kartu "Fasilitas Lainnya" ditekan.
+  final ValueChanged<OtherFacility>? onOpenOther;
 
   @override
   State<FacilityDetailScreen> createState() => _FacilityDetailScreenState();
@@ -53,7 +63,7 @@ class _FacilityDetailScreenState extends State<FacilityDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _Breadcrumb(current: 'Stadion Utama ITS'),
+                  _Breadcrumb(current: facility.name),
                   const SizedBox(height: 4),
                   Text(
                     facility.name,
@@ -74,7 +84,13 @@ class _FacilityDetailScreenState extends State<FacilityDetailScreen> {
                     onChanged: (tab) => setState(() => _tab = tab),
                   ),
                   const SizedBox(height: 24),
-                  _TabContent(tab: _tab, facility: facility),
+                  _TabContent(
+                    tab: _tab,
+                    facility: facility,
+                    onBook: widget.onBook,
+                    bookedHoursFor: widget.bookedHoursFor,
+                    onOpenOther: widget.onOpenOther,
+                  ),
                   const SizedBox(height: 48),
                 ],
               ),
@@ -170,24 +186,7 @@ class _HeroImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(4),
-      child: AspectRatio(
-        aspectRatio: 575 / 325,
-        child: Image.asset(
-          asset,
-          fit: BoxFit.cover,
-          // Tampil placeholder jika file foto belum ditaruh di assets/images.
-          errorBuilder: (context, error, stack) => const ColoredBox(
-            color: AppColors.primarySoft,
-            child: Center(
-              child: Icon(
-                Icons.stadium_outlined,
-                size: 48,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-        ),
-      ),
+      child: AspectRatio(aspectRatio: 575 / 325, child: FacilityImage(asset)),
     );
   }
 }
@@ -260,38 +259,71 @@ class _TabItem extends StatelessWidget {
 }
 
 class _TabContent extends StatelessWidget {
-  const _TabContent({required this.tab, required this.facility});
+  const _TabContent({
+    required this.tab,
+    required this.facility,
+    this.onBook,
+    this.bookedHoursFor,
+    this.onOpenOther,
+  });
 
   final FacilityTab tab;
   final FacilityDetail facility;
+  final Future<bool> Function(DateTime date, int hour)? onBook;
+  final Stream<Set<int>> Function(DateTime date)? bookedHoursFor;
+  final ValueChanged<OtherFacility>? onOpenOther;
+
+  static const _empty = Padding(
+    padding: EdgeInsets.symmetric(vertical: 24),
+    child: Center(
+      child: Text(
+        'Belum ada data.',
+        style: TextStyle(color: AppColors.textMuted),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     switch (tab) {
       case FacilityTab.fasilitas:
+        if (facility.mainFacilities.isEmpty &&
+            facility.supportFacilities.isEmpty) {
+          return _empty;
+        }
         return Column(
           children: [
-            InfoListCard(
-              icon: Icons.sports_soccer,
-              title: 'Fasilitas Utama',
-              items: facility.mainFacilities,
-            ),
-            const SizedBox(height: 16),
-            InfoListCard(
-              icon: Icons.apartment,
-              title: 'Fasilitas Pendukung',
-              items: facility.supportFacilities,
-            ),
+            if (facility.mainFacilities.isNotEmpty)
+              InfoListCard(
+                icon: Icons.sports_soccer,
+                title: 'Fasilitas Utama',
+                items: facility.mainFacilities,
+              ),
+            if (facility.mainFacilities.isNotEmpty &&
+                facility.supportFacilities.isNotEmpty)
+              const SizedBox(height: 16),
+            if (facility.supportFacilities.isNotEmpty)
+              InfoListCard(
+                icon: Icons.apartment,
+                title: 'Fasilitas Pendukung',
+                items: facility.supportFacilities,
+              ),
           ],
         );
       case FacilityTab.peraturan:
+        if (facility.rules.isEmpty) return _empty;
         return InfoListCard(
           icon: Icons.gavel,
           title: 'Peraturan',
           items: facility.rules,
         );
       case FacilityTab.deskripsi:
-        return DescriptionTab(facility: facility);
+        return DescriptionTab(
+          facility: facility,
+          onBook: onBook,
+          bookedHoursFor: bookedHoursFor,
+          onOpenOther: onOpenOther,
+        );
       case FacilityTab.ulasan:
         return ReviewsTab(facility: facility);
     }

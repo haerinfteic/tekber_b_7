@@ -4,13 +4,22 @@ import '../models/facility_detail.dart';
 import '../theme/app_colors.dart';
 import '../utils/format.dart';
 import 'booking_card.dart';
+import 'facility_image.dart';
 
 /// Isi tab Deskripsi: teks, spesifikasi, kartu booking, dan Fasilitas Lainnya.
 class DescriptionTab extends StatelessWidget {
-  const DescriptionTab({super.key, required this.facility, this.onBook});
+  const DescriptionTab({
+    super.key,
+    required this.facility,
+    this.onBook,
+    this.bookedHoursFor,
+    this.onOpenOther,
+  });
 
   final FacilityDetail facility;
-  final void Function(DateTime date, int hour)? onBook;
+  final Future<bool> Function(DateTime date, int hour)? onBook;
+  final Stream<Set<int>> Function(DateTime date)? bookedHoursFor;
+  final ValueChanged<OtherFacility>? onOpenOther;
 
   @override
   Widget build(BuildContext context) {
@@ -44,21 +53,29 @@ class DescriptionTab extends StatelessWidget {
         BookingCard(
           pricePerHour: facility.pricePerHour,
           serviceFee: facility.serviceFee,
+          openHour: facility.openHour,
+          closeHour: facility.closeHour,
+          bookedHoursFor: bookedHoursFor,
           onBook: onBook,
         ),
-        const SizedBox(height: 32),
-        const Divider(height: 1, color: AppColors.divider),
-        const SizedBox(height: 24),
-        const Text(
-          'Fasilitas Lainnya',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+        if (facility.otherFacilities.isNotEmpty) ...[
+          const SizedBox(height: 32),
+          const Divider(height: 1, color: AppColors.divider),
+          const SizedBox(height: 24),
+          const Text(
+            'Fasilitas Lainnya',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
-        _OtherFacilitiesGrid(items: facility.otherFacilities),
+          const SizedBox(height: 16),
+          _OtherFacilitiesGrid(
+            items: facility.otherFacilities,
+            onOpen: onOpenOther,
+          ),
+        ],
       ],
     );
   }
@@ -113,9 +130,16 @@ class _SpecItem extends StatelessWidget {
 }
 
 class _OtherFacilitiesGrid extends StatelessWidget {
-  const _OtherFacilitiesGrid({required this.items});
+  const _OtherFacilitiesGrid({required this.items, this.onOpen});
 
   final List<OtherFacility> items;
+  final ValueChanged<OtherFacility>? onOpen;
+
+  Widget _card(OtherFacility item) => InkWell(
+    borderRadius: BorderRadius.circular(8),
+    onTap: onOpen == null ? null : () => onOpen!(item),
+    child: _OtherFacilityCard(item: item),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -127,11 +151,11 @@ class _OtherFacilitiesGrid extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: _OtherFacilityCard(item: items[i])),
+                Expanded(child: _card(items[i])),
                 const SizedBox(width: 12),
                 Expanded(
                   child: i + 1 < items.length
-                      ? _OtherFacilityCard(item: items[i + 1])
+                      ? _card(items[i + 1])
                       : const SizedBox.shrink(),
                 ),
               ],
@@ -162,13 +186,10 @@ class _OtherFacilityCard extends StatelessWidget {
         children: [
           AspectRatio(
             aspectRatio: 353 / 160,
-            child: Image.asset(
+            child: FacilityImage(
               item.imageAsset,
-              fit: BoxFit.cover,
               // Foto sumber punya area putih di bawah; ambil bagian atasnya.
               alignment: Alignment.topCenter,
-              errorBuilder: (context, error, stack) =>
-                  const ColoredBox(color: AppColors.primarySoft),
             ),
           ),
           Padding(
