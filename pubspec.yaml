@@ -35,6 +35,9 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
+  # Backend: autentikasi + database (sama dengan versi di playground)
+  supabase_flutter: ^2.18.0
+
   # Font Geist (dipakai lewat GoogleFonts.geistTextTheme)
 
 

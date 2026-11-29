@@ -148,6 +148,7 @@ class PrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.height = 52,
     this.radius = 2,
+    this.isLoading = false,
   });
 
   final String label;
@@ -155,19 +156,30 @@ class PrimaryButton extends StatelessWidget {
   final double height;
   final double radius;
 
+  /// Kalau true, tombol dinonaktifkan dan menampilkan indikator loading.
+  final bool isLoading;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: height,
       child: FilledButton(
-        onPressed: onPressed,
+        onPressed: isLoading ? null : onPressed,
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
+          disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.7),
+          disabledForegroundColor: Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
         ),
-        child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+        child: isLoading
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+              )
+            : Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
       ),
     );
   }

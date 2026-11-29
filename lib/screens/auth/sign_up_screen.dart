@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/app_theme.dart';
+import '../../services/supabase_service.dart';
 import '../../widgets/app_navbar.dart';
 import '../../widgets/auth_widgets.dart';
 
@@ -19,6 +21,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -29,18 +32,47 @@ class _SignUpScreenState extends State<SignUpScreen> {
     super.dispose();
   }
 
-  void _showComingSoon(String message) {
+  void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_busy) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    // TODO(supabase): ganti dengan Supabase Auth (signUp) kalau backend siap.
-    // Untuk sekarang anggap berhasil dan lanjut ke landing page.
-    Navigator.of(context).pushReplacementNamed('/landing');
+    setState(() => _busy = true);
+    try {
+      final res = await FasorService.signUp(
+        fullName: _nameController.text.trim(),
+        nrpOrEmail: _identifierController.text,
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+
+      // Kalau email sudah terdaftar, Supabase tidak melempar error: user
+      // dikembalikan dengan daftar identities kosong.
+      if (res.user?.identities?.isEmpty ?? false) {
+        _showMessage('NRP/Email ini sudah terdaftar. Silakan Sign In.');
+        return;
+      }
+
+      if (res.session != null) {
+        // "Confirm email" mati di Supabase: user langsung login.
+        Navigator.of(context).pushReplacementNamed('/landing');
+      } else {
+        // "Confirm email" nyala: user harus verifikasi lewat email dulu.
+        _showMessage('Akun dibuat. Cek email untuk verifikasi, lalu Sign In.');
+        Navigator.of(context).pushReplacementNamed('/sign-in');
+      }
+    } on AuthException catch (e) {
+      if (mounted) _showMessage(e.message);
+    } catch (e) {
+      if (mounted) _showMessage('Gagal mendaftar: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -127,13 +159,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         },
                       ),
                       const SizedBox(height: 24),
-                      PrimaryButton(label: 'Sign Up', onPressed: _submit),
+                      PrimaryButton(label: 'Sign Up', isLoading: _busy, onPressed: _submit),
                       const SizedBox(height: 32),
                       const OrDivider(),
                       const SizedBox(height: 32),
                       GoogleButton(
                         label: 'Sign Up with Google',
-                        onPressed: () => _showComingSoon('Sign up dengan Google menyusul setelah Supabase siap.'),
+                        onPressed: () => _showMessage('Sign up dengan Google belum diaktifkan. Daftar dengan NRP/Email dulu.'),
                       ),
                       const SizedBox(height: 32),
                       Row(

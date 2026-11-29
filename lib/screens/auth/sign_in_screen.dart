@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/app_theme.dart';
+import '../../services/supabase_service.dart';
 import '../../widgets/app_navbar.dart';
 import '../../widgets/auth_widgets.dart';
 
@@ -17,6 +19,7 @@ class _SignInScreenState extends State<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
   final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -25,19 +28,68 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
-  void _showComingSoon(String message) {
+  void _showMessage(String message, {SnackBarAction? action}) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(SnackBar(content: Text(message), action: action));
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_busy) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    // TODO(supabase): ganti dengan Supabase Auth (signInWithPassword) kalau
-    // backend sudah siap. Untuk sekarang langsung ke landing page.
-    Navigator.of(context).pushReplacementNamed('/landing');
+    setState(() => _busy = true);
+    try {
+      await FasorService.signIn(
+        nrpOrEmail: _identifierController.text,
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushReplacementNamed('/landing');
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      if (e.code == 'email_not_confirmed') {
+        _showMessage(
+          'Email belum diverifikasi. Cek inbox/spam, atau kirim ulang.',
+          action: SnackBarAction(label: 'Kirim ulang', onPressed: _resendVerification),
+        );
+      } else {
+        _showMessage(e.message);
+      }
+    } catch (e) {
+      if (mounted) _showMessage('Gagal masuk: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
+
+  Future<void> _resendVerification() async {
+    try {
+      await FasorService.resendVerification(_identifierController.text);
+      if (mounted) _showMessage('Email verifikasi dikirim ulang.');
+    } on AuthException catch (e) {
+      if (mounted) _showMessage(e.message);
+    } catch (e) {
+      if (mounted) _showMessage('Gagal mengirim ulang: $e');
+    }
+  }
+
+  Future<void> _forgotPassword() async {
+    if (_identifierController.text.trim().isEmpty) {
+      _showMessage('Isi Email/NRP dulu, lalu klik Forgot Password.');
+      return;
+    }
+    try {
+      await FasorService.resetPassword(_identifierController.text);
+      if (mounted) _showMessage('Link reset password dikirim ke email kamu.');
+    } on AuthException catch (e) {
+      if (mounted) _showMessage(e.message);
+    } catch (e) {
+      if (mounted) _showMessage('Gagal mengirim link reset: $e');
+    }
+  }
+
+  void _showComingSoon(String message) => _showMessage(message);
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +151,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             autofillHints: const [AutofillHints.password],
                             onSubmitted: (_) => _submit(),
                             trailingLabel: InkWell(
-                              onTap: () => _showComingSoon('Fitur lupa password menyusul setelah Supabase siap.'),
+                              onTap: _forgotPassword,
                               child: const Text(
                                 'Forgot Password?',
                                 style: TextStyle(
@@ -113,7 +165,13 @@ class _SignInScreenState extends State<SignInScreen> {
                                 (v == null || v.isEmpty) ? 'Password wajib diisi' : null,
                           ),
                           const SizedBox(height: 24),
-                          PrimaryButton(label: 'Sign In', height: 36, radius: 4, onPressed: _submit),
+                          PrimaryButton(
+                            label: 'Sign In',
+                            height: 36,
+                            radius: 4,
+                            isLoading: _busy,
+                            onPressed: _submit,
+                          ),
                           const SizedBox(height: 24),
                           const OrDivider(),
                           const SizedBox(height: 24),
@@ -122,7 +180,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             height: 39,
                             radius: 4,
                             borderColor: AppColors.divider,
-                            onPressed: () => _showComingSoon('Sign in dengan Google menyusul setelah Supabase siap.'),
+                            onPressed: () => _showComingSoon('Sign in dengan Google belum diaktifkan. Gunakan Email/NRP dan password dulu.'),
                           ),
                           const SizedBox(height: 32),
                           Row(
