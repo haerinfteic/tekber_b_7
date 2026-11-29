@@ -1,14 +1,10 @@
-// Screen Riwayat Pesanan (Figma: "Riwayat Pesanan (Semua / Berlangsung / Riwayat)")//
-// Isi file (urut): 1) style  2) data dummy  3) NavBar+Footer  4) halaman & kartu.
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-// =====================================================================
-// 1) STYLE
-// =====================================================================
-/// Token desain khusus layar Riwayat Pesanan (disalin dari Figma "Hi Fi Working Space").
-/// Sengaja diberi prefix `Oh` supaya tidak bentrok dengan file teman.
-/// Nanti kalau tim sudah punya tema bersama, tinggal ganti isi file ini.
+// ignore: prefer_const_declarations
+final bool kOhUseDatabase = false;
+
 class OhColors {
   OhColors._();
   static const bg = Color(0xFFF8FAFC);
@@ -62,101 +58,15 @@ const _bulan = [
   'Desember',
 ];
 
-/// "Selasa, 25 Mei 2026"
 String ohTanggal(DateTime d) =>
     '${_hari[d.weekday - 1]}, ${d.day} ${_bulan[d.month - 1]} ${d.year}';
 
-/// 19 -> "19:00"
 String ohJam(int h) => '${h.toString().padLeft(2, '0')}:00';
 
 void ohToast(BuildContext context, String msg) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 }
 
-// =====================================================================
-// 2) DATA DUMMY (hapus saat sambung DB)
-// =====================================================================
-/// DATA DUMMY untuk versi screen.
-final List<Map<String, dynamic>> kDummyBookings = [
-  {
-    'id': 'b-001',
-    'booking_code': 'FSR-7K2M9A',
-    'facility_id': 'f-badminton',
-    'booking_date': '2026-12-03',
-    'start_hour': 19,
-    'end_hour': 21,
-    'status': 'pending',
-    'facilities': {
-      'name': 'Lapangan Badminton',
-      'location': 'GOR ITS',
-      'image_url': null, // foto nanti dari DB (placeholder dulu)
-    },
-  },
-  {
-    'id': 'b-002',
-    'booking_code': 'FSR-3QX81B',
-    'facility_id': 'f-futsal',
-    'booking_date': '2026-12-05',
-    'start_hour': 16,
-    'end_hour': 18,
-    'status': 'paid',
-    'facilities': {
-      'name': 'Lapangan Futsal Outdoor',
-      'location': 'ITS Sport Center',
-      'image_url': null, // foto nanti dari DB (placeholder dulu)
-    },
-  },
-  {
-    'id': 'b-003',
-    'booking_code': 'FSR-9D4C2E',
-    'facility_id': 'f-basket',
-    'booking_date': '2026-11-20',
-    'start_hour': 15,
-    'end_hour': 17,
-    'status': 'completed',
-    'facilities': {
-      'name': 'Lapangan Basket Indoor',
-      'location': 'GOR ITS',
-      'image_url': null, // foto nanti dari DB (placeholder dulu)
-    },
-  },
-  {
-    'id': 'b-004',
-    'booking_code': 'FSR-5H7R6T',
-    'facility_id': 'f-gor',
-    'booking_date': '2026-11-12',
-    'start_hour': 8,
-    'end_hour': 10,
-    'status': 'cancelled',
-    'facilities': {
-      'name': 'GOR Pertamina',
-      'location': 'Kampus ITS Sukolilo',
-      'image_url': null, // foto nanti dari DB (placeholder dulu)
-    },
-  },
-  {
-    'id': 'b-005',
-    'booking_code': 'FSR-1A8W4Z',
-    'facility_id': 'f-badminton',
-    'booking_date': '2026-11-05',
-    'start_hour': 18,
-    'end_hour': 19,
-    'status': 'expired',
-    'facilities': {
-      'name': 'Lapangan Badminton',
-      'location': 'GOR ITS',
-      'image_url': null, // foto nanti dari DB (placeholder dulu)
-    },
-  },
-];
-
-// =====================================================================
-// 3) NAVBAR + FOOTER (ganti dengan milik tim bila sudah ada)
-// =====================================================================
-
-/// Kerangka halaman khusus Riwayat Pesanan: NavBar + isi (scroll) + Footer.
-/// Versi mandiri; kalau tim sudah punya NavBar/Footer bersama,
-/// ganti `OhPageScaffold` dengan scaffold itu dan hapus file ini.
 class OhPageScaffold extends StatelessWidget {
   const OhPageScaffold({
     super.key,
@@ -215,13 +125,8 @@ class _OhLogo extends StatelessWidget {
             'assets/images/logo.png',
             width: size,
             height: size,
-            errorBuilder: (_, _, _) => Container(
-              width: size,
-              height: size,
-              color: OhColors.primary,
-              alignment: Alignment.center,
-              child: Icon(Icons.sports, size: size * 0.55, color: Colors.white),
-            ),
+            errorBuilder: (_, _, _) =>
+                Container(width: size, height: size, color: OhColors.primary),
           ),
         ),
         SizedBox(width: size * 0.45),
@@ -272,7 +177,6 @@ class _OhNavBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 24),
-          // Halaman ini sendiri -> aktif
           Text('Order History', style: ohText(15, c: OhColors.primary)),
           const SizedBox(width: 24),
           GestureDetector(
@@ -364,15 +268,6 @@ class _OhFooter extends StatelessWidget {
   }
 }
 
-// =====================================================================
-// 4) HALAMAN & KARTU
-// =====================================================================
-
-/// Riwayat Pesanan (Figma: "Riwayat Pesanan (Semua / Berlangsung / Riwayat)").
-///
-/// VERSI SCREEN: data dari [kDummyBookings], belum tersambung ke Supabase.
-/// Navigasi ke halaman lain lewat callback (default: toast), jadi file ini
-/// tidak meng-import halaman milik orang lain.
 class OrderHistoryPage extends StatefulWidget {
   const OrderHistoryPage({
     super.key,
@@ -384,13 +279,10 @@ class OrderHistoryPage extends StatefulWidget {
     this.onProfile,
   });
 
-  /// Tombol "Bayar" (pesanan pending) -> halaman pembayaran.
   final void Function(String bookingId)? onPay;
 
-  /// Tombol "Lihat Detail".
   final void Function(String bookingId)? onDetail;
 
-  /// Tombol "Pesan Lagi" -> detail fasilitas.
   final void Function(String facilityId)? onReorder;
 
   final VoidCallback? onLogo;
@@ -402,27 +294,15 @@ class OrderHistoryPage extends StatefulWidget {
 }
 
 class _OrderHistoryPageState extends State<OrderHistoryPage> {
-  int _tab = 0; // 0 semua, 1 berlangsung, 2 riwayat
-
-  // Salinan lokal supaya "Batalkan" bisa didemokan tanpa DB.
-  final List<Map<String, dynamic>> _data = kDummyBookings
-      .map((e) => Map<String, dynamic>.from(e))
-      .toList();
+  int _tab = 0;
 
   late Future<List<Map<String, dynamic>>> _future = _load();
 
-  // >>> Satu-satunya fungsi yang diganti saat sambung DB:
-  //     FasorService.getMyBookings(onlyActive: ...)
   Future<List<Map<String, dynamic>>> _load() async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    return _data.where((b) {
-      final s = b['status'] as String;
-      if (_tab == 1) return s == 'pending' || s == 'paid';
-      if (_tab == 2) {
-        return s == 'completed' || s == 'expired' || s == 'cancelled';
-      }
-      return true;
-    }).toList();
+    if (!kOhUseDatabase) return <Map<String, dynamic>>[];
+    return OhService.getMyBookings(
+      onlyActive: _tab == 1 ? true : (_tab == 2 ? false : null),
+    );
   }
 
   void _reload() => setState(() => _future = _load());
@@ -451,9 +331,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
       ),
     );
     if (ok != true) return;
-    // >>> Saat sambung DB: await FasorService.cancelBooking(id) (+ try/catch PostgrestException)
-    final i = _data.indexWhere((b) => b['id'] == id);
-    if (i != -1) _data[i]['status'] = 'cancelled';
+    await OhService.cancelBooking(id);
     _reload();
   }
 
@@ -519,8 +397,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                     child: Center(child: CircularProgressIndicator()),
                   );
                 }
-                if (snap.hasError) return Text('Gagal memuat: ${snap.error}');
-                final items = snap.data!;
+                final items = snap.data ?? <Map<String, dynamic>>[];
                 if (items.isEmpty) {
                   return Padding(
                     padding: const EdgeInsets.all(48),
@@ -727,18 +604,13 @@ class _OrderCard extends StatelessWidget {
   }
 }
 
-/// Foto fasilitas: URL http(s) -> network, selain itu -> asset. Ada placeholder bila gagal.
 class _Photo extends StatelessWidget {
   const _Photo(this.url);
   final String? url;
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = Container(
-      color: const Color(0xFFE2E7FF),
-      alignment: Alignment.center,
-      child: const Icon(Icons.sports, size: 48, color: OhColors.primary),
-    );
+    final placeholder = Container(color: const Color(0xFFE2E7FF));
     final u = url;
     if (u == null || u.isEmpty) return placeholder;
     if (u.startsWith('http')) {
@@ -786,5 +658,36 @@ class _OutlineBtn extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class OhService {
+  OhService._();
+
+  static SupabaseClient get _db => Supabase.instance.client;
+
+  static Future<List<Map<String, dynamic>>> getMyBookings({
+    bool? onlyActive,
+  }) async {
+    final user = _db.auth.currentUser;
+    if (user == null) return <Map<String, dynamic>>[];
+    var q = _db
+        .from('bookings')
+        .select(
+          '*, facilities(name, location, address, image_url), payments(status, transaction_id)',
+        )
+        .eq('user_id', user.id);
+
+    if (onlyActive == true) q = q.inFilter('status', ['pending', 'paid']);
+    if (onlyActive == false) {
+      q = q.inFilter('status', ['completed', 'expired', 'cancelled']);
+    }
+    return List<Map<String, dynamic>>.from(
+      await q.order('created_at', ascending: false),
+    );
+  }
+
+  static Future<void> cancelBooking(String bookingId) async {
+    await _db.rpc('cancel_booking', params: {'p_booking_id': bookingId});
   }
 }
