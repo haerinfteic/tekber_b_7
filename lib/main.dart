@@ -2,19 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/supabase_config.dart';
-import 'core/theme/app_theme.dart'; // tema milik landing page (Riu)
+import 'core/theme/app_theme.dart';
 import 'features/landing/presentation/pages/landing_page.dart';
+import 'screens/account/account_screen.dart';
+import 'screens/account/delete_account_screen.dart';
+import 'screens/account/delete_success_screen.dart';
 import 'screens/auth/sign_in_screen.dart';
 import 'screens/auth/sign_up_screen.dart';
+import 'screens/payment/payment_success_screen.dart';
+import 'screens/payment/qris_payment_screen.dart';
 
-/// Route landing page, dipakai setelah Sign In / Sign Up berhasil.
 const landingRoute = '/landing';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
 
-  // Kalau masih ada sesi login tersimpan, langsung ke landing page.
   final loggedIn = Supabase.instance.client.auth.currentSession != null;
   runApp(FasorApp(initialRoute: loggedIn ? landingRoute : SignInScreen.routeName));
 }
@@ -24,8 +27,6 @@ class FasorApp extends StatelessWidget {
 
   final String initialRoute;
 
-  /// Tema landing page + font Geist yang di-bundle di assets/fonts, supaya
-  /// font tampil sama di semua screen (tidak bergantung versi google_fonts).
   static ThemeData get _theme {
     final base = AppTheme.light;
     return base.copyWith(
@@ -45,6 +46,12 @@ class FasorApp extends StatelessWidget {
         SignInScreen.routeName: (_) => const SignInScreen(),
         SignUpScreen.routeName: (_) => const SignUpScreen(),
         landingRoute: (_) => const LandingPage(),
+
+        AccountScreen.routeName: (_) => const AccountScreen(),
+        DeleteAccountScreen.routeName: (_) => const DeleteAccountScreen(),
+        DeleteSuccessScreen.routeName: (_) => const DeleteSuccessScreen(),
+        QrisPaymentScreen.routeName: (_) => const QrisPaymentScreen(),
+        PaymentSuccessScreen.routeName: (_) => const PaymentSuccessScreen(),
       },
     );
   }
