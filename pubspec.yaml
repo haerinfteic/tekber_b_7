@@ -2,7 +2,7 @@ name: tekber_b_7
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
 # The following defines the version and build number for your application.
 # A version number is three numbers separated by dots, like 1.2.43
@@ -30,6 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  google_fonts: ^6.2.1
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -38,12 +39,6 @@ dependencies:
 
   # Backend: autentikasi + database (sama dengan versi di playground)
   supabase_flutter: ^2.18.0
-
-  # Dipakai tema landing page (Riu)
-  google_fonts: ^6.3.3
-
-  # Font Geist (dipakai lewat GoogleFonts.geistTextTheme)
-
 
 dev_dependencies:
   flutter_test:
@@ -61,7 +56,6 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
