@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../widgets/account_menu_button.dart';
 
 class LandingNavbar extends StatelessWidget {
   const LandingNavbar({super.key});
@@ -50,20 +51,7 @@ class LandingNavbar extends StatelessWidget {
           const SizedBox(width: 16),
           _NavText(label: 'Order History', onTap: () {}),
           const SizedBox(width: 12),
-          Image.asset(
-            'assets/icons/profile.png',
-            width: 28,
-            height: 28,
-            errorBuilder: (_, _, _) => Container(
-              width: 28,
-              height: 28,
-              decoration: const BoxDecoration(
-                color: AppColors.primarySoft,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.person_outline, size: 16, color: AppColors.primary),
-            ),
-          ),
+          const AccountMenuButton(),
         ],
       ),
     );

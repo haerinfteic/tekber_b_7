@@ -5,7 +5,7 @@ import '../core/app_theme.dart';
 import '../screens/auth/sign_in_screen.dart';
 import '../services/supabase_service.dart';
 
-enum _AccountAction { signOut }
+enum _AccountAction { account, signOut }
 
 /// Tombol ikon profil untuk navbar.
 ///  - Belum login: membuka halaman Sign In.
@@ -16,6 +16,14 @@ class AccountMenuButton extends StatelessWidget {
   const AccountMenuButton({super.key, this.size = 28});
 
   final double size;
+
+  GoTrueClient? _authOrNull() {
+    try {
+      return Supabase.instance.client.auth;
+    } catch (_) {
+      return null;
+    }
+  }
 
   Widget _icon() {
     return Image.asset(
@@ -44,7 +52,17 @@ class AccountMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = Supabase.instance.client.auth;
+    final auth = _authOrNull();
+
+    // Supabase belum diinisialisasi (mis. di widget test): tampilkan tombol Sign In saja.
+    if (auth == null) {
+      return IconButton(
+        tooltip: 'Sign In',
+        onPressed: () =>
+            Navigator.of(context).pushNamed(SignInScreen.routeName),
+        icon: _icon(),
+      );
+    }
 
     return StreamBuilder<AuthState>(
       stream: auth.onAuthStateChange,
@@ -64,7 +82,13 @@ class AccountMenuButton extends StatelessWidget {
           tooltip: 'Akun',
           offset: const Offset(0, 44),
           onSelected: (action) {
-            if (action == _AccountAction.signOut) _signOut(context);
+            switch (action) {
+              case _AccountAction.account:
+                // Route screen Akun milik Yonata ('/account').
+                Navigator.of(context).pushNamed('/account');
+              case _AccountAction.signOut:
+                _signOut(context);
+            }
           },
           itemBuilder: (context) => [
             PopupMenuItem<_AccountAction>(
@@ -72,6 +96,10 @@ class AccountMenuButton extends StatelessWidget {
               child: Text(user.email ?? 'Akun saya'),
             ),
             const PopupMenuDivider(),
+            const PopupMenuItem<_AccountAction>(
+              value: _AccountAction.account,
+              child: Text('Akun Saya'),
+            ),
             const PopupMenuItem<_AccountAction>(
               value: _AccountAction.signOut,
               child: Text('Sign Out'),

@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../data/landing_repository.dart';
 
-class LandingPopularSports extends StatelessWidget {
+class LandingPopularSports extends StatefulWidget {
   const LandingPopularSports({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    const sports = [
-      _SportData(name: 'Badminton', icon: 'assets/icons/badminton.png'),
-      _SportData(name: 'Futsal', icon: 'assets/icons/football.png'),
-      _SportData(name: 'Basket', icon: 'assets/icons/basket.png'),
-      _SportData(name: 'Tenis', icon: 'assets/icons/tennis.png'),
-      _SportData(name: 'Voli', icon: 'assets/icons/voli.png'),
-    ];
+  State<LandingPopularSports> createState() => _LandingPopularSportsState();
+}
 
+class _LandingPopularSportsState extends State<LandingPopularSports> {
+  late final Future<List<SportCategory>> _future =
+      LandingRepository.getCategories(onlyPopular: true);
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
       color: AppColors.white,
@@ -69,16 +70,37 @@ class LandingPopularSports extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (int i = 0; i < sports.length; i++) ...[
-                  _SportCard(data: sports[i]),
-                  if (i != sports.length - 1) const SizedBox(width: 12),
-                ],
-              ],
-            ),
+          FutureBuilder<List<SportCategory>>(
+            future: _future,
+            builder: (context, snap) {
+              if (snap.connectionState != ConnectionState.done) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+              if (snap.hasError) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Text(
+                    'Gagal memuat cabang populer: ${snap.error}',
+                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                  ),
+                );
+              }
+              final sports = snap.data ?? const <SportCategory>[];
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (int i = 0; i < sports.length; i++) ...[
+                      _SportCard(data: sports[i]),
+                      if (i != sports.length - 1) const SizedBox(width: 12),
+                    ],
+                  ],
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -86,14 +108,8 @@ class LandingPopularSports extends StatelessWidget {
   }
 }
 
-class _SportData {
-  final String name;
-  final String icon;
-  const _SportData({required this.name, required this.icon});
-}
-
 class _SportCard extends StatelessWidget {
-  final _SportData data;
+  final SportCategory data;
   const _SportCard({required this.data});
 
   @override
@@ -115,12 +131,15 @@ class _SportCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
             ),
             alignment: Alignment.center,
-            child: Image.asset(
-              data.icon,
-              width: 30,
-              height: 30,
-              errorBuilder: (_, _, _) => const Icon(Icons.sports, color: AppColors.textSecondary),
-            ),
+            child: data.iconAsset == null
+                ? const Icon(Icons.sports, color: AppColors.textSecondary)
+                : Image.asset(
+                    data.iconAsset!,
+                    width: 30,
+                    height: 30,
+                    errorBuilder: (_, _, _) =>
+                        const Icon(Icons.sports, color: AppColors.textSecondary),
+                  ),
           ),
           const SizedBox(height: 10),
           Text(
