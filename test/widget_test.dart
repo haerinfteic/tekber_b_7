@@ -1,12 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tekber_b_7/main.dart';
 
 // Placeholder agar `flutter create .` tidak membuat widget_test.dart bawaan
 // (yang merujuk MyApp dan akan membuat `flutter analyze` gagal).
 void main() {
-<<<<<<< HEAD
-  test('placeholder', () {
-    expect(1 + 1, 2);
-=======
   // Supabase tidak diinisialisasi di test, jadi route awal diberikan langsung.
   testWidgets('Landing page smoke test', (WidgetTester tester) async {
     await tester.pumpWidget(const FasorApp(initialRoute: landingRoute));
@@ -22,6 +19,5 @@ void main() {
 
     expect(find.text('Email/NRP'), findsOneWidget);
     expect(find.text('Sign In with Google'), findsOneWidget);
->>>>>>> origin/develop
   });
 }
