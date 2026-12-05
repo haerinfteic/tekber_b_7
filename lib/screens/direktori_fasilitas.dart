@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../services/supabase_service.dart';
 
 const _bg = Color(0xFFF8F9FB);
@@ -23,14 +24,19 @@ TextStyle _ts(
   Color c = _ink,
   double? h,
   double? ls,
-}) =>
-    TextStyle(fontSize: size, fontWeight: w, color: c, height: h, letterSpacing: ls);
+}) => TextStyle(
+  fontSize: size,
+  fontWeight: w,
+  color: c,
+  height: h,
+  letterSpacing: ls,
+);
 
 BoxDecoration _box(bool on) => BoxDecoration(
-      color: on ? _softBlue : Colors.white,
-      border: Border.all(color: on ? _primary : _line),
-      borderRadius: BorderRadius.circular(2),
-    );
+  color: on ? _softBlue : Colors.white,
+  border: Border.all(color: on ? _primary : _line),
+  borderRadius: BorderRadius.circular(2),
+);
 
 final _primaryButton = FilledButton.styleFrom(
   backgroundColor: _primary,
@@ -38,8 +44,10 @@ final _primaryButton = FilledButton.styleFrom(
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
 );
 
-DropdownMenuItem<T> _item<T>(T value, String label) =>
-    DropdownMenuItem(value: value, child: Text(label, style: _ts(14)));
+DropdownMenuItem<T> _item<T>(T value, String label) => DropdownMenuItem(
+  value: value,
+  child: Text(label, style: _ts(14)),
+);
 
 String _rupiah(num v) {
   final s = v.round().toString();
@@ -58,7 +66,11 @@ class _Data {
 }
 
 class DirektoriFasilitasPage extends StatefulWidget {
-  const DirektoriFasilitasPage({super.key, this.initialCategory, this.onOpenFacility});
+  const DirektoriFasilitasPage({
+    super.key,
+    this.initialCategory,
+    this.onOpenFacility,
+  });
 
   static const routeName = '/fasilitas';
 
@@ -98,13 +110,13 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
   void _reload() => setState(() => _future = _load());
 
   void _apply() => setState(() {
-        _appliedCategory = _category == 'all' ? null : _category;
-        _appliedOnlyAvailable = _onlyAvailable;
-        _appliedIndoor = _indoor;
-        _appliedSort = _sort;
-        _page = 1;
-        _future = _load();
-      });
+    _appliedCategory = _category == 'all' ? null : _category;
+    _appliedOnlyAvailable = _onlyAvailable;
+    _appliedIndoor = _indoor;
+    _appliedSort = _sort;
+    _page = 1;
+    _future = _load();
+  });
 
   bool _isAvailable(Map<String, dynamic> f, Map<String, int> booked) {
     final totalHours = (f['close_hour'] as int) - (f['open_hour'] as int);
@@ -116,14 +128,16 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
     if (cb != null) {
       cb(f);
     } else {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Detail ${f['name']} belum disambungkan')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Detail ${f['name']} belum disambungkan')),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(title: const Text('FasorITS')),
       backgroundColor: _bg,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -149,10 +163,16 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
                         padding: const EdgeInsets.all(24),
                         child: Column(
                           children: [
-                            Text('Gagal memuat data lapangan.\n${snap.error}',
-                                textAlign: TextAlign.center, style: _ts(14, c: _muted)),
+                            Text(
+                              'Gagal memuat data lapangan.\n${snap.error}',
+                              textAlign: TextAlign.center,
+                              style: _ts(14, c: _muted),
+                            ),
                             const SizedBox(height: 12),
-                            OutlinedButton(onPressed: _reload, child: const Text('Coba lagi')),
+                            OutlinedButton(
+                              onPressed: _reload,
+                              child: const Text('Coba lagi'),
+                            ),
                           ],
                         ),
                       )
@@ -170,22 +190,25 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
   }
 
   Widget _header() => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 48, 24, 0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Facilities Directory', style: _ts(40, w: FontWeight.w700, h: 1.1, ls: -1)),
-            const SizedBox(height: 14),
-            Text(
-              'Find and book world-class sports facilities at ITS campus. '
-              'Structured for performance and accessibility.',
-              style: _ts(17, c: _muted, h: 1.6),
-            ),
-            const SizedBox(height: 24),
-            const Divider(height: 1, color: _line),
-          ],
+    padding: const EdgeInsets.fromLTRB(24, 48, 24, 0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Facilities Directory',
+          style: _ts(40, w: FontWeight.w700, h: 1.1, ls: -1),
         ),
-      );
+        const SizedBox(height: 14),
+        Text(
+          'Find and book world-class sports facilities at ITS campus. '
+          'Structured for performance and accessibility.',
+          style: _ts(17, c: _muted, h: 1.6),
+        ),
+        const SizedBox(height: 24),
+        const Divider(height: 1, color: _line),
+      ],
+    ),
+  );
 
   Widget _filterBar() {
     final sortTooltip = switch (_sort) {
@@ -210,23 +233,18 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
           _labeled(
             'Category',
             151,
-            _dropdown<String>(
-              _category,
-              [
-                _item('all', 'All Sports'),
-                for (final e in _categories.entries) _item(e.key, e.value),
-              ],
-              (v) => setState(() => _category = v ?? 'all'),
-            ),
+            _dropdown<String>(_category, [
+              _item('all', 'All Sports'),
+              for (final e in _categories.entries) _item(e.key, e.value),
+            ], (v) => setState(() => _category = v ?? 'all')),
           ),
           _labeled(
             'Availability',
             152,
-            _dropdown<bool>(
-              _onlyAvailable,
-              [_item(false, 'Anytime'), _item(true, 'Available today')],
-              (v) => setState(() => _onlyAvailable = v ?? false),
-            ),
+            _dropdown<bool>(_onlyAvailable, [
+              _item(false, 'Anytime'),
+              _item(true, 'Available today'),
+            ], (v) => setState(() => _onlyAvailable = v ?? false)),
           ),
           _labeled(
             'Facility Type',
@@ -266,7 +284,10 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
             child: FilledButton(
               onPressed: _apply,
               style: _primaryButton,
-              child: Text('Apply Filters', style: _ts(13, w: FontWeight.w500, c: Colors.white)),
+              child: Text(
+                'Apply Filters',
+                style: _ts(13, w: FontWeight.w500, c: Colors.white),
+              ),
             ),
           ),
         ],
@@ -275,33 +296,36 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
   }
 
   Widget _labeled(String label, double width, Widget child) => SizedBox(
-        width: width,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(label, style: _ts(14, w: FontWeight.w500)),
-            const SizedBox(height: 8),
-            child,
-          ],
-        ),
-      );
+    width: width,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: _ts(14, w: FontWeight.w500)),
+        const SizedBox(height: 8),
+        child,
+      ],
+    ),
+  );
 
-  Widget _dropdown<T>(T value, List<DropdownMenuItem<T>> items, ValueChanged<T?> onChanged) =>
-      Container(
-        height: 35,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: _box(false),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<T>(
-            value: value,
-            isExpanded: true,
-            icon: const Icon(Icons.keyboard_arrow_down, size: 20, color: _ink),
-            items: items,
-            onChanged: onChanged,
-          ),
-        ),
-      );
+  Widget _dropdown<T>(
+    T value,
+    List<DropdownMenuItem<T>> items,
+    ValueChanged<T?> onChanged,
+  ) => Container(
+    height: 35,
+    padding: const EdgeInsets.symmetric(horizontal: 10),
+    decoration: _box(false),
+    child: DropdownButtonHideUnderline(
+      child: DropdownButton<T>(
+        value: value,
+        isExpanded: true,
+        icon: const Icon(Icons.keyboard_arrow_down, size: 20, color: _ink),
+        items: items,
+        onChanged: onChanged,
+      ),
+    ),
+  );
 
   Widget _typeToggle(String label, bool indoor) {
     final on = _indoor == indoor;
@@ -311,7 +335,10 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
         height: 31,
         alignment: Alignment.center,
         decoration: _box(on),
-        child: Text(label, style: _ts(11, w: FontWeight.w600, c: on ? _primary : _ink)),
+        child: Text(
+          label,
+          style: _ts(11, w: FontWeight.w600, c: on ? _primary : _ink),
+        ),
       ),
     );
   }
@@ -325,8 +352,11 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
       return Padding(
         padding: const EdgeInsets.all(64),
         child: Center(
-          child: Text('Tidak ada lapangan yang cocok dengan filter',
-              textAlign: TextAlign.center, style: _ts(16, c: _muted)),
+          child: Text(
+            'Tidak ada lapangan yang cocok dengan filter',
+            textAlign: TextAlign.center,
+            style: _ts(16, c: _muted),
+          ),
         ),
       );
     }
@@ -365,27 +395,37 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
   }
 
   Widget _pagination(int page, int pageCount) => Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _pageBox(const Icon(Icons.chevron_left, size: 22), false,
-              page > 1 ? () => setState(() => _page = page - 1) : null),
-          for (var p = 1; p <= pageCount; p++) ...[
-            const SizedBox(width: 10),
-            _pageBox(
-              Text('$p', style: _ts(14, w: FontWeight.w500, c: p == page ? _primary : _ink)),
-              p == page,
-              () => setState(() => _page = p),
-            ),
-          ],
-          if (page < pageCount) ...[
-            const SizedBox(width: 10),
-            _pageBox(const Icon(Icons.chevron_right, size: 22), false,
-                () => setState(() => _page = page + 1)),
-          ],
-        ],
-      );
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      _pageBox(
+        const Icon(Icons.chevron_left, size: 22),
+        false,
+        page > 1 ? () => setState(() => _page = page - 1) : null,
+      ),
+      for (var p = 1; p <= pageCount; p++) ...[
+        const SizedBox(width: 10),
+        _pageBox(
+          Text(
+            '$p',
+            style: _ts(14, w: FontWeight.w500, c: p == page ? _primary : _ink),
+          ),
+          p == page,
+          () => setState(() => _page = p),
+        ),
+      ],
+      if (page < pageCount) ...[
+        const SizedBox(width: 10),
+        _pageBox(
+          const Icon(Icons.chevron_right, size: 22),
+          false,
+          () => setState(() => _page = page + 1),
+        ),
+      ],
+    ],
+  );
 
-  Widget _pageBox(Widget child, bool on, VoidCallback? onTap) => GestureDetector(
+  Widget _pageBox(Widget child, bool on, VoidCallback? onTap) =>
+      GestureDetector(
         onTap: onTap,
         child: Container(
           width: 41,
@@ -398,7 +438,11 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
 }
 
 class _FacilityCard extends StatelessWidget {
-  const _FacilityCard({required this.facility, required this.available, required this.onOpen});
+  const _FacilityCard({
+    required this.facility,
+    required this.available,
+    required this.onOpen,
+  });
   final Map<String, dynamic> facility;
   final bool available;
   final VoidCallback onOpen;
@@ -442,7 +486,10 @@ class _FacilityCard extends StatelessWidget {
                     const Spacer(),
                     const Divider(height: 1, color: _line),
                     const SizedBox(height: 12),
-                    Text('START FROM', style: _ts(11, w: FontWeight.w600, c: _muted)),
+                    Text(
+                      'START FROM',
+                      style: _ts(11, w: FontWeight.w600, c: _muted),
+                    ),
                     const SizedBox(height: 2),
                     _priceRow(f),
                   ],
@@ -463,84 +510,103 @@ class _FacilityCard extends StatelessWidget {
     );
     if (url == null || url.isEmpty) return placeholder;
     if (url.startsWith('http')) {
-      return Image.network(url, fit: BoxFit.cover, errorBuilder: (_, _, _) => placeholder);
+      return Image.network(
+        url,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => placeholder,
+      );
     }
-    return Image.asset(url, fit: BoxFit.cover, errorBuilder: (_, _, _) => placeholder);
+    return Image.asset(
+      url,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => placeholder,
+    );
   }
 
   Widget _statusBadge() => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        color: const Color(0xE6FFFFFF),
-        child: Text(
-          available ? 'AVAILABLE' : 'BOOKED TODAY',
-          style: _ts(11, w: FontWeight.w600, c: _muted, ls: 0.6),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    color: const Color(0xE6FFFFFF),
+    child: Text(
+      available ? 'AVAILABLE' : 'BOOKED TODAY',
+      style: _ts(11, w: FontWeight.w600, c: _muted, ls: 0.6),
+    ),
+  );
 
   Widget _titleRow(Map<String, dynamic> f) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Text(f['name'] as String,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: _ts(24, w: FontWeight.w500, h: 1.2)),
-          ),
-          const SizedBox(width: 6),
-          const Padding(
-            padding: EdgeInsets.only(top: 4),
-            child: Icon(Icons.star_border, size: 15, color: _primary),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 3, left: 2),
-            child: Text('${f['rating']}', style: _ts(12, w: FontWeight.w600, c: _primary)),
-          ),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(
+        child: Text(
+          f['name'] as String,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: _ts(24, w: FontWeight.w500, h: 1.2),
+        ),
+      ),
+      const SizedBox(width: 6),
+      const Padding(
+        padding: EdgeInsets.only(top: 4),
+        child: Icon(Icons.star_border, size: 15, color: _primary),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(top: 3, left: 2),
+        child: Text(
+          '${f['rating']}',
+          style: _ts(12, w: FontWeight.w600, c: _primary),
+        ),
+      ),
+    ],
+  );
 
   Widget _locationRow(Map<String, dynamic> f) => Row(
-        children: [
-          const Icon(Icons.location_on_outlined, size: 14, color: _muted),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Text((f['location'] ?? 'ITS Sports Center') as String,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: _ts(12, w: FontWeight.w600, c: _muted)),
-          ),
-        ],
-      );
+    children: [
+      const Icon(Icons.location_on_outlined, size: 14, color: _muted),
+      const SizedBox(width: 4),
+      Expanded(
+        child: Text(
+          (f['location'] ?? 'ITS Sports Center') as String,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _ts(12, w: FontWeight.w600, c: _muted),
+        ),
+      ),
+    ],
+  );
 
   Widget _priceRow(Map<String, dynamic> f) => Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Rp', style: _ts(26, w: FontWeight.w500, h: 1.1)),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('Rp', style: _ts(26, w: FontWeight.w500, h: 1.1)),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(_rupiah(f['price_per_hour'] as num),
-                        style: _ts(26, w: FontWeight.w500, h: 1.1)),
-                    Text('/jam', style: _ts(13, c: _muted)),
-                  ],
+                Text(
+                  _rupiah(f['price_per_hour'] as num),
+                  style: _ts(26, w: FontWeight.w500, h: 1.1),
                 ),
+                Text('/jam', style: _ts(13, c: _muted)),
               ],
             ),
+          ],
+        ),
+      ),
+      SizedBox(
+        width: 150,
+        height: 47,
+        child: FilledButton(
+          onPressed: onOpen,
+          style: _primaryButton,
+          child: Text(
+            'Booking\nSekarang',
+            textAlign: TextAlign.center,
+            style: _ts(13, w: FontWeight.w500, c: Colors.white, h: 1.25),
           ),
-          SizedBox(
-            width: 150,
-            height: 47,
-            child: FilledButton(
-              onPressed: onOpen,
-              style: _primaryButton,
-              child: Text('Booking\nSekarang',
-                  textAlign: TextAlign.center,
-                  style: _ts(13, w: FontWeight.w500, c: Colors.white, h: 1.25)),
-            ),
-          ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 }

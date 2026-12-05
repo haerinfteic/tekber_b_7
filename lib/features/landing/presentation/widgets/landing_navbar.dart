@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../widgets/account_menu_button.dart';
+import '../../../../screens/direktori_fasilitas.dart';
 
 class LandingNavbar extends StatelessWidget {
   const LandingNavbar({super.key});
@@ -32,7 +33,11 @@ class LandingNavbar extends StatelessWidget {
                   color: AppColors.primarySoft,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(Icons.sports, size: 18, color: AppColors.primary),
+                child: const Icon(
+                  Icons.sports,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
               ),
             ),
           ),
@@ -47,7 +52,11 @@ class LandingNavbar extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          _NavText(label: 'Browse Facilities', onTap: () {}),
+          _NavText(
+            label: 'Browse Facilities',
+            onTap: () =>
+                Navigator.pushNamed(context, DirektoriFasilitasPage.routeName),
+          ),
           const SizedBox(width: 16),
           _NavText(label: 'Order History', onTap: () {}),
           const SizedBox(width: 12),

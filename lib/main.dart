@@ -11,6 +11,7 @@ import 'screens/account/delete_success_screen.dart';
 import 'screens/auth/reset_password_screen.dart';
 import 'screens/auth/sign_in_screen.dart';
 import 'screens/auth/sign_up_screen.dart';
+import 'screens/direktori_fasilitas.dart';
 import 'screens/payment/payment_success_screen.dart';
 import 'screens/payment/qris_payment_screen.dart';
 
@@ -22,7 +23,9 @@ Future<void> main() async {
   listenPasswordRecovery();
 
   final loggedIn = Supabase.instance.client.auth.currentSession != null;
-  runApp(FasorApp(initialRoute: loggedIn ? landingRoute : SignInScreen.routeName));
+  runApp(
+    FasorApp(initialRoute: loggedIn ? landingRoute : SignInScreen.routeName),
+  );
 }
 
 class FasorApp extends StatelessWidget {
@@ -58,6 +61,10 @@ class FasorApp extends StatelessWidget {
         DeleteSuccessScreen.routeName: (_) => const DeleteSuccessScreen(),
         QrisPaymentScreen.routeName: (_) => const QrisPaymentScreen(),
         PaymentSuccessScreen.routeName: (_) => const PaymentSuccessScreen(),
+        DirektoriFasilitasPage.routeName: (context) => DirektoriFasilitasPage(
+          initialCategory:
+              ModalRoute.of(context)?.settings.arguments as String?,
+        ),
       },
     );
   }
