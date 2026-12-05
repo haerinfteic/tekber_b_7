@@ -150,7 +150,7 @@ declare
   v_min      integer;
   v_max      integer;
   v_rental   integer;
-  v_service  integer := 2000;      -- biaya layanan flat, ubah sesuai kebutuhan
+  v_service  integer := 5000;      
   v_booking  uuid;
   h          integer;
 begin
