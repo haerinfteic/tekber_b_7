@@ -58,7 +58,10 @@ class LandingNavbar extends StatelessWidget {
                 Navigator.pushNamed(context, DirektoriFasilitasPage.routeName),
           ),
           const SizedBox(width: 16),
-          _NavText(label: 'Order History', onTap: () {}),
+          _NavText(
+            label: 'Order History',
+            onTap: () => Navigator.pushNamed(context, '/orders'),
+          ),
           const SizedBox(width: 12),
           const AccountMenuButton(),
         ],
