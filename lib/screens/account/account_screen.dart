@@ -7,15 +7,26 @@ import '../../widgets/fasor_app_bar.dart';
 import '../../widgets/section_card.dart';
 import 'delete_account_screen.dart';
 
-class AccountScreen extends StatelessWidget {
+class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
 
   static const routeName = '/account';
 
   @override
-  Widget build(BuildContext context) {
-    final user = AuthService.instance.currentUser ?? AuthService.demoUser;
+  State<AccountScreen> createState() => _AccountScreenState();
+}
 
+class _AccountScreenState extends State<AccountScreen> {
+  late final Future<AppUser?> _userFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _userFuture = AuthService.instance.loadCurrentUser();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: fasorAppBar(),
       body: SingleChildScrollView(
@@ -29,14 +40,35 @@ class AccountScreen extends StatelessWidget {
             const SizedBox(height: 20),
             SectionCard(
               title: 'Informasi Akun',
-              child: Column(
-                children: [
-                  _InfoRow(label: 'Nama', value: user.name),
-                  const Divider(height: 1, color: AppColors.cardBorder),
-                  _InfoRow(label: 'NRP', value: user.nrp),
-                  const Divider(height: 1, color: AppColors.cardBorder),
-                  _InfoRow(label: 'Email', value: user.email),
-                ],
+              child: FutureBuilder<AppUser?>(
+                future: _userFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  final user = snapshot.data;
+                  if (snapshot.hasError || user == null) {
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        'Data akun tidak dapat dimuat. Pastikan kamu sudah masuk.',
+                        style: AccountText.body,
+                      ),
+                    );
+                  }
+                  return Column(
+                    children: [
+                      _InfoRow(label: 'Nama', value: user.name),
+                      const Divider(height: 1, color: AppColors.cardBorder),
+                      _InfoRow(label: 'NRP', value: user.nrp),
+                      const Divider(height: 1, color: AppColors.cardBorder),
+                      _InfoRow(label: 'Email', value: user.email),
+                    ],
+                  );
+                },
               ),
             ),
             const SizedBox(height: 16),
