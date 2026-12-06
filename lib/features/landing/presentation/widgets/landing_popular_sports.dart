@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../screens/direktori_fasilitas.dart';
 import '../../data/landing_repository.dart';
 
 class LandingPopularSports extends StatefulWidget {
@@ -51,7 +52,8 @@ class _LandingPopularSportsState extends State<LandingPopularSports> {
               ),
               const SizedBox(width: 8),
               GestureDetector(
-                onTap: () {},
+                onTap: () =>
+                    Navigator.pushNamed(context, DirektoriFasilitasPage.routeName),
                 child: const Row(
                   children: [
                     Text(
@@ -114,7 +116,13 @@ class _SportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GestureDetector(
+      onTap: () => Navigator.pushNamed(
+        context,
+        DirektoriFasilitasPage.routeName,
+        arguments: data.slug,
+      ),
+      child: Container(
       width: 92,
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
@@ -152,6 +160,6 @@ class _SportCard extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 }

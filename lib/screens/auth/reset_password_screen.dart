@@ -71,7 +71,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final hasSession = Supabase.instance.client.auth.currentSession != null;
 
     return Scaffold(
-      appBar: const AppNavbar(),
+      appBar: const AppNavbar(showBrowseFacilities: false),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(

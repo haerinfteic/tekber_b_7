@@ -55,10 +55,7 @@ class _FacilityDetailScreenState extends State<FacilityDetailScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppNavbar(
-        showOrderHistory: true,
-        onBrowseFacilities: () => Navigator.of(context).maybePop(),
-      ),
+      appBar: const AppNavbar(showOrderHistory: true),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
