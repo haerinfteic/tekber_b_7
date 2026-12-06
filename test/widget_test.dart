@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:tekber_b_7/main.dart';
 
+// Placeholder agar `flutter create .` tidak membuat widget_test.dart bawaan
+// (yang merujuk MyApp dan akan membuat `flutter analyze` gagal).
 void main() {
   // Supabase tidak diinisialisasi di test, jadi route awal diberikan langsung.
   testWidgets('Landing page smoke test', (WidgetTester tester) async {
