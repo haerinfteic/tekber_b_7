@@ -17,7 +17,7 @@ class DescriptionTab extends StatelessWidget {
   });
 
   final FacilityDetail facility;
-  final Future<bool> Function(DateTime date, int hour)? onBook;
+  final Future<bool> Function(DateTime date, List<int> hours)? onBook;
   final Stream<Set<int>> Function(DateTime date)? bookedHoursFor;
   final ValueChanged<OtherFacility>? onOpenOther;
 

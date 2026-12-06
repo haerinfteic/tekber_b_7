@@ -3,6 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/facility_detail.dart';
 import '../services/facility_detail_service.dart';
+import 'auth/sign_in_screen.dart';
+import 'payment/payment_order.dart';
+import 'payment/qris_payment_screen.dart';
 import 'facility_detail_screen.dart';
 
 /// Detail Lapangan yang tersambung ke Supabase.
@@ -46,25 +49,40 @@ class _FacilityDetailPageState extends State<FacilityDetailPage> {
     return FacilityDetail.fromRow(row, others: others, reviews: reviews);
   }
 
-  Future<bool> _book(String facilityId, DateTime date, int hour) async {
+  Future<bool> _book(FacilityDetail facility, DateTime date, List<int> hours) async {
     final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
     if (FacilityDetailService.currentUser == null) {
-      // TODO: arahkan ke Sign In setelah digabung dengan screen tim.
       messenger.showSnackBar(
         const SnackBar(content: Text('Silakan Sign In dulu untuk memesan.')),
       );
+      navigator.pushNamed(SignInScreen.routeName);
       return false;
     }
     try {
-      await FacilityDetailService.createBooking(
-        facilityId: facilityId,
+      final bookingId = await FacilityDetailService.createBooking(
+        facilityId: facility.id!,
         date: date,
-        hours: [hour],
+        hours: hours,
       );
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Pesanan berhasil dibuat!')),
+      // Batas bayar 15 menit, sama dengan payments.expires_at di database.
+      navigator.pushNamed(
+        QrisPaymentScreen.routeName,
+        arguments: PaymentOrder(
+          id: bookingId,
+          facilityName: facility.name,
+          facilityLocation: facility.location,
+          date: date,
+          startHour: hours.first,
+          endHour: hours.last + 1,
+          rentalFee: facility.pricePerHour * hours.length,
+          serviceFee: facility.serviceFee,
+          expiresAt: DateTime.now().add(const Duration(minutes: 15)),
+          imageAsset: facility.imageAsset.startsWith('assets/')
+              ? facility.imageAsset
+              : 'assets/images/stadion_utama_its.jpg',
+        ),
       );
-      // TODO: arahkan ke halaman Pembayaran setelah digabung dengan screen tim.
       return true;
     } on PostgrestException catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
@@ -99,7 +117,7 @@ class _FacilityDetailPageState extends State<FacilityDetailPage> {
         final id = facility.id!;
         return FacilityDetailScreen(
           facility: facility,
-          onBook: (date, hour) => _book(id, date, hour),
+          onBook: (date, hours) => _book(facility, date, hours),
           bookedHoursFor: (date) => FacilityDetailService.bookedHours(id, date),
           onOpenOther: (other) {
             final row = other.row;

@@ -1,178 +1,91 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../core/app_theme.dart';
 
-/// Navbar atas: logo FasorITS, "Browse Facilities", "Order History", avatar.
+/// Navbar atas. Di desain, halaman Sign In hanya menampilkan "Browse Facilities",
+/// sedangkan Sign Up menampilkan "Browse Facilities", "Order History" dan tombol "Sign In".
 class AppNavbar extends StatelessWidget implements PreferredSizeWidget {
-  const AppNavbar({super.key});
+  const AppNavbar({
+    super.key,
+    this.showOrderHistory = false,
+    this.showSignInButton = false,
+    this.onBrowseFacilities,
+    this.onOrderHistory,
+    this.onSignIn,
+  });
+
+  final bool showOrderHistory;
+  final bool showSignInButton;
+  final VoidCallback? onBrowseFacilities;
+  final VoidCallback? onOrderHistory;
+  final VoidCallback? onSignIn;
 
   @override
-  Size get preferredSize => const Size.fromHeight(64);
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      elevation: 0,
-      child: Container(
-        height: preferredSize.height,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.border)),
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: Row(
-            children: [
-              const _Logo(size: 36),
-              const SizedBox(width: 8),
-              const Text(
-                'FasorITS',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
-                ),
-              ),
-              const Spacer(),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    children: [
-                      _NavLink('Browse Facilities', onTap: () {}),
-                      const SizedBox(width: 20),
-                      _NavLink('Order History', onTap: () {}),
-                      const SizedBox(width: 20),
-                      const Icon(
-                        Icons.account_circle,
-                        size: 32,
-                        color: AppColors.primary,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavLink extends StatelessWidget {
-  const _NavLink(this.label, {required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Text(
-        label,
-        style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-      ),
-    );
-  }
-}
-
-class _Logo extends StatelessWidget {
-  const _Logo({required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Image.asset(
-      'assets/images/logo_fasorits.png',
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
-    );
-  }
-}
-
-class AppFooter extends StatelessWidget {
-  const AppFooter({super.key});
+  Size get preferredSize => const Size.fromHeight(65);
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+      height: preferredSize.height,
       decoration: const BoxDecoration(
-        color: AppColors.footerBackground,
-        border: Border(top: BorderSide(color: AppColors.border)),
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: AppColors.cardBorder)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Row(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(
-                flex: 5,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        _Logo(size: 36),
-                        SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            'FasorITS',
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
+          Image.asset(
+            'assets/images/logo_fasorits.png',
+            width: 44,
+            height: 44,
+            filterQuality: FilterQuality.high,
+          ),
+          const SizedBox(width: 16),
+          const Text(
+            'FasorITS',
+            style: TextStyle(
+              color: AppColors.primary,
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const Spacer(),
+          // FittedBox supaya tidak overflow di layar HP yang sempit.
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _NavLink('Browse Facilities', onBrowseFacilities),
+                  if (showOrderHistory) ...[
+                    const SizedBox(width: 24),
+                    _NavLink('Order History', onOrderHistory),
+                  ],
+                  if (showSignInButton) ...[
+                    const SizedBox(width: 24),
+                    SizedBox(
+                      height: 37,
+                      width: 93,
+                      child: FilledButton(
+                        onPressed: onSignIn,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(2),
                           ),
+                          padding: EdgeInsets.zero,
                         ),
-                      ],
-                    ),
-                    SizedBox(height: 12),
-                    Text(
-                      'A centralized platform for sports facility management '
-                      'at Institut Teknologi Sepuluh Nopember. Promoting a '
-                      'healthy and active campus lifestyle.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.5,
-                        color: AppColors.textBody,
+                        child: const Text(
+                          'Sign In',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                        ),
                       ),
                     ),
                   ],
-                ),
+                ],
               ),
-              const SizedBox(width: 16),
-              const Expanded(
-                flex: 3,
-                child: _FooterColumn(
-                  title: 'QUICK LINKS',
-                  links: ['Browse Facilities', 'Membership', 'Support'],
-                ),
-              ),
-              const Expanded(
-                flex: 3,
-                child: _FooterColumn(
-                  title: 'LEGAL',
-                  links: ['Privacy Policy', 'Terms of Service'],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            '© 2026 FasorITS Sports Facilities. All rights reserved.',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
             ),
           ),
         ],
@@ -181,40 +94,20 @@ class AppFooter extends StatelessWidget {
   }
 }
 
-class _FooterColumn extends StatelessWidget {
-  const _FooterColumn({required this.title, required this.links});
+class _NavLink extends StatelessWidget {
+  const _NavLink(this.label, this.onTap);
 
-  final String title;
-  final List<String> links;
+  final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        for (final link in links)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(
-              link,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-      ],
+    return InkWell(
+      onTap: onTap,
+      child: Text(
+        label,
+        style: const TextStyle(color: AppColors.textBody, fontSize: 14),
+      ),
     );
   }
 }

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../models/facility_detail.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_footer.dart';
 import '../widgets/app_navbar.dart';
 import '../widgets/description_tab.dart';
+import '../widgets/design_scale.dart';
 import '../widgets/facility_image.dart';
 import '../widgets/info_list_card.dart';
 import '../widgets/reviews_tab.dart';
@@ -34,7 +36,7 @@ class FacilityDetailScreen extends StatefulWidget {
 
   final FacilityDetail facility;
   final FacilityTab initialTab;
-  final Future<bool> Function(DateTime date, int hour)? onBook;
+  final Future<bool> Function(DateTime date, List<int> hours)? onBook;
   final Stream<Set<int>> Function(DateTime date)? bookedHoursFor;
 
   /// Dipanggil saat kartu "Fasilitas Lainnya" ditekan.
@@ -53,7 +55,10 @@ class _FacilityDetailScreenState extends State<FacilityDetailScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const AppNavbar(),
+      appBar: AppNavbar(
+        showOrderHistory: true,
+        onBrowseFacilities: () => Navigator.of(context).maybePop(),
+      ),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,7 +100,11 @@ class _FacilityDetailScreenState extends State<FacilityDetailScreen> {
                 ],
               ),
             ),
-            const AppFooter(),
+            // Footer develop didesain selebar 780px; skalakan agar muat di HP.
+            const FittedBox(
+              fit: BoxFit.fitWidth,
+              child: SizedBox(width: kDesignWidth, child: AppFooter()),
+            ),
           ],
         ),
       ),
@@ -269,7 +278,7 @@ class _TabContent extends StatelessWidget {
 
   final FacilityTab tab;
   final FacilityDetail facility;
-  final Future<bool> Function(DateTime date, int hour)? onBook;
+  final Future<bool> Function(DateTime date, List<int> hours)? onBook;
   final Stream<Set<int>> Function(DateTime date)? bookedHoursFor;
   final ValueChanged<OtherFacility>? onOpenOther;
 

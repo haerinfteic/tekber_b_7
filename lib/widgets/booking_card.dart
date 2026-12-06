@@ -32,7 +32,8 @@ class BookingCard extends StatefulWidget {
 
   /// Dipanggil saat "Pesan Sekarang". Kembalikan true jika berhasil supaya
   /// pilihan jam di-reset.
-  final Future<bool> Function(DateTime date, int hour)? onBook;
+  /// [hours] berurutan, mis. [7, 8] berarti 07:00 sampai 09:00.
+  final Future<bool> Function(DateTime date, List<int> hours)? onBook;
 
   /// Hanya untuk test; default [DateTime.now].
   final DateTime? today;
@@ -44,7 +45,8 @@ class BookingCard extends StatefulWidget {
 class _BookingCardState extends State<BookingCard> {
   bool _calendarOpen = false;
   DateTime? _date;
-  int? _hour;
+  /// Jam terpilih; selalu berurutan (satu blok).
+  final Set<int> _selected = {};
   bool _busy = false;
   Stream<Set<int>>? _bookedStream;
 
@@ -54,11 +56,45 @@ class _BookingCardState extends State<BookingCard> {
 
   DateTime get _today => DateUtils.dateOnly(widget.today ?? DateTime.now());
 
-  int get _total => widget.pricePerHour + widget.serviceFee;
+  int get _count => _selected.length;
+
+  /// Sewa = harga x jumlah jam; biaya layanan flat sekali per pesanan.
+  int get _rental => widget.pricePerHour * _count;
+
+  int get _total => _rental + widget.serviceFee;
+
+  List<int> get _sortedSelected => _selected.toList()..sort();
+
+  /// Tap jam: perpanjang blok bila bersebelahan, kurangi bila di ujung,
+  /// selain itu mulai pilihan baru.
+  void _toggleHour(int hour) => setState(() {
+    if (_selected.isEmpty) {
+      _selected.add(hour);
+      return;
+    }
+    final sorted = _sortedSelected;
+    final first = sorted.first;
+    final last = sorted.last;
+    if (_selected.contains(hour)) {
+      if (hour == first || hour == last) {
+        _selected.remove(hour);
+      } else {
+        _selected
+          ..clear()
+          ..add(hour);
+      }
+    } else if (hour == first - 1 || hour == last + 1) {
+      _selected.add(hour);
+    } else {
+      _selected
+        ..clear()
+        ..add(hour);
+    }
+  });
 
   void _pickDate(DateTime date) => setState(() {
     if (_date != date) {
-      _hour = null;
+      _selected.clear();
       _bookedStream = widget.bookedHoursFor?.call(date);
     }
     _date = date;
@@ -67,12 +103,12 @@ class _BookingCardState extends State<BookingCard> {
 
   Future<void> _book() async {
     final date = _date!;
-    final hour = _hour!;
+    final hours = _sortedSelected;
     if (widget.onBook != null) {
       setState(() => _busy = true);
       try {
-        final ok = await widget.onBook!(date, hour);
-        if (ok && mounted) setState(() => _hour = null);
+        final ok = await widget.onBook!(date, hours);
+        if (ok && mounted) setState(_selected.clear);
       } finally {
         if (mounted) setState(() => _busy = false);
       }
@@ -81,12 +117,15 @@ class _BookingCardState extends State<BookingCard> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Pesanan: ${formatLongDate(date)}, ${formatHour(hour)} '
+          'Pesanan: ${formatLongDate(date)}, ${_rangeLabel(hours)} '
           '(${formatRupiah(_total)})',
         ),
       ),
     );
   }
+
+  String _rangeLabel(List<int> hours) =>
+      '${formatHour(hours.first)} - ${formatHour(hours.last + 1)}';
 
   @override
   Widget build(BuildContext context) {
@@ -142,14 +181,16 @@ class _BookingCardState extends State<BookingCard> {
             const SizedBox(height: 8),
             _buildSlots(),
           ],
-          if (_hour != null && !_calendarOpen) ...[
+          if (_selected.isNotEmpty && !_calendarOpen) ...[
             const SizedBox(height: 16),
             const Divider(height: 1, color: AppColors.divider),
             const SizedBox(height: 12),
             _SummaryRow(
-              'Sewa Lapangan (1 Jam)',
-              formatRupiah(widget.pricePerHour),
+              'Waktu',
+              _rangeLabel(_sortedSelected),
             ),
+            const SizedBox(height: 4),
+            _SummaryRow('Sewa Lapangan ($_count Jam)', formatRupiah(_rental)),
             const SizedBox(height: 4),
             _SummaryRow('Biaya Layanan', formatRupiah(widget.serviceFee)),
             const SizedBox(height: 8),
@@ -338,6 +379,8 @@ class _BookingCardState extends State<BookingCard> {
     final isToday = _date != null && DateUtils.isSameDay(_date, now);
     bool unavailable(int hour) =>
         booked.contains(hour) || (isToday && hour <= now.hour);
+    // Jam yang sudah tak tersedia dilepas dari pilihan.
+    _selected.removeWhere(unavailable);
 
     return GridView.count(
       crossAxisCount: 3,
@@ -351,8 +394,8 @@ class _BookingCardState extends State<BookingCard> {
           _TimeSlot(
             label: formatHour(hour),
             unavailable: unavailable(hour),
-            selected: _hour == hour && !unavailable(hour),
-            onTap: () => setState(() => _hour = hour),
+            selected: _selected.contains(hour),
+            onTap: () => _toggleHour(hour),
           ),
       ],
     );
