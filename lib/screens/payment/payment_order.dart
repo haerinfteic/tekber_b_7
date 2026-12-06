@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 
 /// Data pesanan yang ditampilkan di layar pembayaran.
 ///
-/// Sementara diisi data contoh lewat [PaymentOrder.demo].
-/// TODO(supabase): isi dari `FasorService.getBooking(bookingId)` (tabel bookings,
-/// facilities, payments). `expiresAt` = payments.expires_at, `transactionId` =
-/// hasil `FasorService.payBooking`.
+/// Dari Supabase lewat [PaymentOrder.fromBooking]; [PaymentOrder.demo] hanya
+/// untuk mencoba layar tanpa data. `expiresAt` = payments.expires_at,
+/// `transactionId` = hasil `FasorService.payBooking`.
 class PaymentOrder {
   const PaymentOrder({
     required this.id,
@@ -19,6 +18,7 @@ class PaymentOrder {
     required this.expiresAt,
     this.transactionId = '#FITS-0000123',
     this.imageAsset = 'assets/images/stadion_utama_its.jpg',
+    this.imageUrl,
   });
 
   final String id;
@@ -32,18 +32,23 @@ class PaymentOrder {
   final DateTime expiresAt;
   final String transactionId;
 
-  /// Foto lapangan. TODO(supabase): pakai facilities.image_url.
   final String imageAsset;
+
+  /// Foto lapangan dari Supabase (facilities.image_url). Kalau ada, dipakai
+  /// menggantikan [imageAsset].
+  final String? imageUrl;
+
+  /// Pesanan contoh (bukan dari database) -> tidak memanggil Supabase.
+  bool get isDemo => id.startsWith('demo-');
 
   int get total => rentalFee + serviceFee;
   int get hours => endHour - startHour;
 
-  /// Isi kode QR. Unik per pesanan karena memuat id pesanan, total, dan batas waktu.
-  /// TODO(supabase): ganti dengan payload QRIS dari payment gateway.
   String get qrPayload =>
       'FASORITS|$id|$total|${expiresAt.millisecondsSinceEpoch}';
 
-  PaymentOrder copyWith({DateTime? expiresAt}) => PaymentOrder(
+  PaymentOrder copyWith({DateTime? expiresAt, String? transactionId}) =>
+      PaymentOrder(
         id: id,
         facilityName: facilityName,
         facilityLocation: facilityLocation,
@@ -53,9 +58,35 @@ class PaymentOrder {
         rentalFee: rentalFee,
         serviceFee: serviceFee,
         expiresAt: expiresAt ?? this.expiresAt,
-        transactionId: transactionId,
+        transactionId: transactionId ?? this.transactionId,
         imageAsset: imageAsset,
+        imageUrl: imageUrl,
       );
+
+  factory PaymentOrder.fromBooking(Map<String, dynamic> b) {
+    final facility = (b['facilities'] as Map?) ?? const {};
+    final rawPayment = b['payments'];
+    final Map payment = rawPayment is List
+        ? (rawPayment.isNotEmpty ? rawPayment.first as Map : const {})
+        : (rawPayment as Map?) ?? const {};
+    final expires = payment['expires_at'] as String?;
+
+    return PaymentOrder(
+      id: b['id'] as String,
+      facilityName: (facility['name'] as String?) ?? '-',
+      facilityLocation:
+          (facility['location'] ?? facility['address'] ?? '') as String,
+      date: DateTime.parse(b['booking_date'] as String),
+      startHour: b['start_hour'] as int,
+      endHour: b['end_hour'] as int,
+      rentalFee: b['rental_fee'] as int,
+      serviceFee: b['service_fee'] as int,
+      expiresAt:
+          expires != null ? DateTime.parse(expires).toLocal() : DateTime.now(),
+      transactionId: (payment['transaction_id'] as String?) ?? '-',
+      imageUrl: facility['image_url'] as String?,
+    );
+  }
 
   /// Data contoh sesuai desain Figma (Stadion Utama ITS, Rp 705.000).
   factory PaymentOrder.demo() => PaymentOrder(
@@ -71,12 +102,8 @@ class PaymentOrder {
       );
 }
 
-/// Lebar kanvas layar pembayaran. Makin kecil angkanya, makin besar tampilannya
-/// (780 = ukuran frame Figma, terlalu kecil di HP; 411 = ukuran asli layar HP).
-/// Ubah angka ini kalau tampilannya mau diperbesar/diperkecil.
 const kPaymentCanvasWidth = 480.0;
 
-/// Warna tambahan khusus layar pembayaran (diambil dari Figma Hi-Fi).
 class PaymentColors {
   PaymentColors._();
 
@@ -90,7 +117,6 @@ class PaymentColors {
   static const imagePlaceholder = Color(0xFFDAE2FD);
 }
 
-/// "Rp 705.000"
 String formatRupiah(int value) {
   final s = value.toString();
   final b = StringBuffer();
@@ -107,9 +133,7 @@ const _bulan = [
   'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
 ];
 
-/// "Selasa, 25 Mei 2026"
 String formatTanggal(DateTime d) =>
     '${_hari[d.weekday - 1]}, ${d.day} ${_bulan[d.month - 1]} ${d.year}';
 
-/// "19:00"
 String formatJam(int h) => '${h.toString().padLeft(2, '0')}:00';
