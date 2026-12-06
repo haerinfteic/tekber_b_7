@@ -12,6 +12,7 @@ import 'screens/auth/reset_password_screen.dart';
 import 'screens/auth/sign_in_screen.dart';
 import 'screens/auth/sign_up_screen.dart';
 import 'screens/direktori_fasilitas.dart';
+import 'screens/facility_detail_page.dart';
 import 'screens/payment/payment_success_screen.dart';
 import 'screens/payment/qris_payment_screen.dart';
 
@@ -64,6 +65,9 @@ class FasorApp extends StatelessWidget {
         DirektoriFasilitasPage.routeName: (context) => DirektoriFasilitasPage(
           initialCategory:
               ModalRoute.of(context)?.settings.arguments as String?,
+          onOpenFacility: (f) => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => FacilityDetailPage(row: f)),
+          ),
         ),
       },
     );
