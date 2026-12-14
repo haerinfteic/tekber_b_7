@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import 'core/app_navigation.dart';
 import 'core/auth_recovery_listener.dart';
 import 'core/supabase_config.dart';
 import 'core/theme/app_theme.dart';
 import 'features/landing/presentation/pages/landing_page.dart';
-import 'pages/order_history.dart';
+import 'screens/order_history.dart';
 import 'screens/account/account_screen.dart';
 import 'screens/account/delete_account_screen.dart';
 import 'screens/account/delete_success_screen.dart';
