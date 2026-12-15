@@ -18,12 +18,10 @@ class PaymentSuccessScreen extends StatelessWidget {
   final PaymentOrder? order;
 
   void _openOrderHistory(BuildContext context) {
-    // TODO: arahkan ke screen Riwayat Pesanan (Anggraita) setelah route-nya ada.
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Riwayat Pesanan belum tersedia.')),
-      );
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      '/orders',
+      (route) => route.settings.name == '/landing' || route.isFirst,
+    );
   }
 
   void _backToHome(BuildContext context) {

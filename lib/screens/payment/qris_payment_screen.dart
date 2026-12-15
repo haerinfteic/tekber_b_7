@@ -2,24 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/app_theme.dart';
+import '../../services/supabase_service.dart';
 import '../../widgets/app_footer.dart';
 import '../../widgets/app_navbar.dart';
 import '../../widgets/design_scale.dart';
 import 'payment_order.dart';
 import 'payment_success_screen.dart';
 
-/// Halaman Pembayaran QRIS (Figma: "Halaman Pembayaran").
-///
-/// Menampilkan hitung mundur 15 menit, kode QR unik per pesanan, petunjuk
-/// pembayaran, dan ringkasan pesanan.
-///
-/// Cara membuka dari screen lain:
-/// ```dart
-/// Navigator.pushNamed(context, QrisPaymentScreen.routeName, arguments: order);
-/// ```
-/// Kalau `arguments` kosong, layar memakai [PaymentOrder.demo].
 class QrisPaymentScreen extends StatefulWidget {
   const QrisPaymentScreen({super.key, this.order});
 
@@ -38,6 +30,9 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
   Duration _remaining = Duration.zero;
   Timer? _timer;
   bool _initialized = false;
+  bool _loading = false;
+  bool _paying = false;
+  String? _loadError;
 
   bool get _expired => _remaining == Duration.zero;
 
@@ -48,9 +43,35 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
     _initialized = true;
 
     final args = ModalRoute.of(context)?.settings.arguments;
+    if (widget.order == null && args is String) {
+      _loading = true;
+      _loadBooking(args);
+      return;
+    }
     _order = widget.order ?? (args is PaymentOrder ? args : PaymentOrder.demo());
     _remaining = _computeRemaining();
     _startTimer();
+  }
+
+  /// Ambil data pesanan dari Supabase.
+  Future<void> _loadBooking(String bookingId) async {
+    try {
+      final data = await FasorService.getBooking(bookingId);
+      if (!mounted) return;
+      setState(() {
+        _order = PaymentOrder.fromBooking(data);
+        _remaining = _computeRemaining();
+        _loading = false;
+        _loadError = null;
+      });
+      _startTimer();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadError = 'Gagal memuat pesanan. Periksa koneksi lalu coba lagi.';
+      });
+    }
   }
 
   @override
@@ -74,24 +95,59 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
     });
   }
 
-  /// Minta kode QR baru dengan batas waktu 15 menit lagi.
-  /// TODO(supabase): panggil fungsi server untuk memperpanjang/membuat payments baru.
-  void _reloadCode() {
-    setState(() {
-      _order = _order.copyWith(expiresAt: DateTime.now().add(_qrisDuration));
-      _remaining = _computeRemaining();
-    });
-    _startTimer();
+  Future<void> _reloadCode() async {
+    if (_order.isDemo) {
+      setState(() {
+        _order = _order.copyWith(expiresAt: DateTime.now().add(_qrisDuration));
+        _remaining = _computeRemaining();
+      });
+      _startTimer();
+      return;
+    }
+
+    await _loadBooking(_order.id);
+    if (!mounted || !_expired) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Waktu pembayaran sudah habis. Buat pesanan baru.'),
+        ),
+      );
   }
 
-  /// SIMULASI: menandai pesanan sudah dibayar (belum ada payment gateway).
-  /// TODO(supabase): panggil `FasorService.payBooking(_order.id)` lalu pakai
-  /// transaction id dari hasilnya.
-  void _simulatePaid() {
-    Navigator.of(context).pushReplacementNamed(
-      PaymentSuccessScreen.routeName,
-      arguments: _order,
-    );
+  Future<void> _simulatePaid() async {
+    if (_paying) return;
+
+    if (_order.isDemo) {
+      Navigator.of(context).pushReplacementNamed(
+        PaymentSuccessScreen.routeName,
+        arguments: _order,
+      );
+      return;
+    }
+
+    setState(() => _paying = true);
+    try {
+      final transactionId = await FasorService.payBooking(_order.id);
+      if (!mounted) return;
+      Navigator.of(context).pushReplacementNamed(
+        PaymentSuccessScreen.routeName,
+        arguments: _order.copyWith(transactionId: transactionId),
+      );
+    } on PostgrestException catch (e) {
+      _showPayError(e.message);
+    } catch (_) {
+      _showPayError('Pembayaran gagal diproses. Coba lagi.');
+    }
+  }
+
+  void _showPayError(String message) {
+    if (!mounted) return;
+    setState(() => _paying = false);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   String get _countdownText {
@@ -102,6 +158,39 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loading || _loadError != null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: const AppNavbar(showOrderHistory: true),
+        body: Center(
+          child: _loading
+              ? const CircularProgressIndicator()
+              : Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(_loadError!, textAlign: TextAlign.center),
+                      const SizedBox(height: 12),
+                      OutlinedButton(
+                        onPressed: () {
+                          setState(() {
+                            _loading = true;
+                            _loadError = null;
+                          });
+                          final args =
+                              ModalRoute.of(context)?.settings.arguments;
+                          if (args is String) _loadBooking(args);
+                        },
+                        child: const Text('Coba lagi'),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      );
+    }
+
     return DesignScale(
       designWidth: kPaymentCanvasWidth,
       child: Scaffold(
@@ -176,7 +265,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
           const Divider(height: 1, color: PaymentColors.line),
           const SizedBox(height: 16),
           OutlinedButton(
-            onPressed: _expired ? null : _simulatePaid,
+            onPressed: (_expired || _paying) ? null : _simulatePaid,
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(44),
               foregroundColor: AppColors.primary,
@@ -418,28 +507,45 @@ class _SummaryCard extends StatelessWidget {
     );
   }
 
+  Widget _photo() {
+    Widget placeholder(BuildContext context, Object error, StackTrace? st) =>
+        Container(
+          width: 80,
+          height: 80,
+          color: PaymentColors.imagePlaceholder,
+          child: const Icon(
+            Icons.sports_soccer,
+            size: 36,
+            color: AppColors.primary,
+          ),
+        );
+
+    final url = order.imageUrl;
+    if (url != null && url.isNotEmpty) {
+      return Image.network(
+        url,
+        width: 80,
+        height: 80,
+        fit: BoxFit.cover,
+        errorBuilder: placeholder,
+      );
+    }
+    return Image.asset(
+      order.imageAsset,
+      width: 80,
+      height: 80,
+      fit: BoxFit.cover,
+      errorBuilder: placeholder,
+    );
+  }
+
   Widget _facilityInfo() {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
-          child: Image.asset(
-            order.imageAsset,
-            width: 80,
-            height: 80,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => Container(
-              width: 80,
-              height: 80,
-              color: PaymentColors.imagePlaceholder,
-              child: const Icon(
-                Icons.sports_soccer,
-                size: 36,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
+          child: _photo(),
         ),
         const SizedBox(width: 16),
         Expanded(

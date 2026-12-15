@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
+import 'core/app_navigation.dart';
 import 'core/auth_recovery_listener.dart';
 import 'core/supabase_config.dart';
 import 'core/theme/app_theme.dart';
 import 'features/landing/presentation/pages/landing_page.dart';
+import 'screens/order_history.dart';
 import 'screens/account/account_screen.dart';
 import 'screens/account/delete_account_screen.dart';
 import 'screens/account/delete_success_screen.dart';
 import 'screens/auth/reset_password_screen.dart';
 import 'screens/auth/sign_in_screen.dart';
 import 'screens/auth/sign_up_screen.dart';
+import 'screens/direktori_fasilitas.dart';
+import 'screens/facility_detail_page.dart';
 import 'screens/payment/payment_success_screen.dart';
 import 'screens/payment/qris_payment_screen.dart';
+import 'widgets/design_scale.dart';
 
 const landingRoute = '/landing';
 
@@ -22,7 +26,9 @@ Future<void> main() async {
   listenPasswordRecovery();
 
   final loggedIn = Supabase.instance.client.auth.currentSession != null;
-  runApp(FasorApp(initialRoute: loggedIn ? landingRoute : SignInScreen.routeName));
+  runApp(
+    FasorApp(initialRoute: loggedIn ? landingRoute : SignInScreen.routeName),
+  );
 }
 
 class FasorApp extends StatelessWidget {
@@ -53,11 +59,33 @@ class FasorApp extends StatelessWidget {
         ResetPasswordScreen.routeName: (_) => const ResetPasswordScreen(),
         landingRoute: (_) => const LandingPage(),
 
+        ordersRoute: (context) => DesignScale(
+          child: OrderHistoryPage(
+            onPay: (id) => openBooking(context, id),
+            onDetail: (id) => openBooking(context, id),
+            onReorder: (facilityId) => openFacilityById(context, facilityId),
+            onLogo: () => Navigator.of(
+              context,
+            ).pushNamedAndRemoveUntil(landingRoute, (_) => false),
+            onBrowse: () => Navigator.of(
+              context,
+            ).pushNamed(DirektoriFasilitasPage.routeName),
+            onProfile: () =>
+                Navigator.of(context).pushNamed(AccountScreen.routeName),
+          ),
+        ),
         AccountScreen.routeName: (_) => const AccountScreen(),
         DeleteAccountScreen.routeName: (_) => const DeleteAccountScreen(),
         DeleteSuccessScreen.routeName: (_) => const DeleteSuccessScreen(),
         QrisPaymentScreen.routeName: (_) => const QrisPaymentScreen(),
         PaymentSuccessScreen.routeName: (_) => const PaymentSuccessScreen(),
+        DirektoriFasilitasPage.routeName: (context) => DirektoriFasilitasPage(
+          initialCategory:
+              ModalRoute.of(context)?.settings.arguments as String?,
+          onOpenFacility: (f) => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => FacilityDetailPage(row: f))),
+        ),
       },
     );
   }

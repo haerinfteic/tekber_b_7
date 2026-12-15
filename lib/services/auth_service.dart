@@ -1,3 +1,7 @@
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthException;
+
+import 'supabase_service.dart';
+
 class AppUser {
   const AppUser({
     required this.name,
@@ -19,42 +23,49 @@ class AuthException implements Exception {
   String toString() => message;
 }
 
-/// Layanan autentikasi SEMENTARA (data tiruan, tanpa backend).
-///
-/// Nanti ganti isi [deleteAccount] dengan pemanggilan Supabase:
-///   1. verifikasi ulang password (signInWithPassword), lalu
-///   2. hapus akun lewat RPC / Edge Function di server, karena menghapus
-///      user auth tidak bisa dilakukan langsung dari aplikasi dengan anon key.
+/// Penghubung layar Akun ke Supabase lewat [FasorService].
 class AuthService {
   AuthService._();
 
   static final AuthService instance = AuthService._();
 
-  /// Password akun demo. Dipakai untuk mencoba kasus "password salah".
-  static const demoPassword = 'fasorits123';
+  /// Data akun user yang sedang login (dari tabel `profiles`).
+  /// Mengembalikan null kalau belum login.
+  Future<AppUser?> loadCurrentUser() async {
+    final user = FasorService.currentUser;
+    if (user == null) return null;
 
-  static const demoUser = AppUser(
-    name: 'Pande Made Yonata Axel Eldrian',
-    nrp: '5026241018',
-    email: 'user@student.its.ac.id',
-  );
-
-  AppUser? _currentUser = demoUser;
-
-  AppUser? get currentUser => _currentUser;
-
-  /// Mengembalikan akun demo supaya fitur bisa dicoba berulang kali.
-  void signInDemo() {
-    _currentUser = demoUser;
+    final profile = await FasorService.getMyProfile();
+    return AppUser(
+      name: (profile['full_name'] as String?) ?? '-',
+      nrp: (profile['nrp'] as String?) ?? '-',
+      email: (profile['email'] as String?) ?? user.email ?? '-',
+    );
   }
 
+  /// Hapus akun permanen:
   Future<void> deleteAccount({required String password}) async {
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
-
-    if (password != demoPassword) {
-      throw const AuthException('Password salah. Coba lagi.');
+    final email = FasorService.currentUser?.email;
+    if (email == null) {
+      throw const AuthException('Sesi berakhir. Silakan masuk lagi.');
     }
 
-    _currentUser = null;
+    try {
+      await FasorService.signIn(nrpOrEmail: email, password: password);
+    } on AuthApiException catch (e) {
+      throw AuthException(
+        e.statusCode == '400' ? 'Password salah. Coba lagi.' : e.message,
+      );
+    } catch (_) {
+      throw const AuthException('Tidak dapat terhubung ke server. Coba lagi.');
+    }
+
+    try {
+      await FasorService.deleteMyAccount();
+    } on PostgrestException catch (e) {
+      throw AuthException('Gagal menghapus akun: ${e.message}');
+    } catch (_) {
+      throw const AuthException('Tidak dapat terhubung ke server. Coba lagi.');
+    }
   }
 }
