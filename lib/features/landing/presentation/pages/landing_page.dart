@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../widgets/landing_campus_info.dart';
 import '../widgets/landing_feature_cards.dart';
-import '../widgets/landing_footer.dart';
+import '../../../../widgets/app_footer.dart';
+import '../../../../widgets/app_navbar.dart';
 import '../widgets/landing_hero_search.dart';
-import '../widgets/landing_navbar.dart';
 import '../widgets/landing_popular_sports.dart';
 
 class LandingPage extends StatelessWidget {
@@ -20,12 +20,12 @@ class LandingPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              LandingNavbar(),
+              AppNavbar(showOrderHistory: true),
               LandingHeroSearch(),
               LandingFeatureCards(),
               LandingPopularSports(),
               LandingCampusInfo(),
-              LandingFooter(),
+              AppFooter(),
             ],
           ),
         ),

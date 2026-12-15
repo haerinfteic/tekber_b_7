@@ -18,7 +18,7 @@ class LandingFeatureCards extends StatelessWidget {
             child: _FeatureCard(
               iconAsset: 'assets/icons/thunder.png',
               title: 'Booking Instan',
-              description: 'Pesan lapangan\nfavoritmu hanya dalam\nhitungan detik tanpa\nribet.',
+              description: 'Pesan lapangan favoritmu hanya dalam hitungan detik tanpa ribet.',
             ),
           ),
           SizedBox(width: 12),
@@ -26,7 +26,7 @@ class LandingFeatureCards extends StatelessWidget {
             child: _FeatureCard(
               iconAsset: 'assets/icons/protection.png',
               title: 'Tanpa\nKonfirmasi\nAdmin',
-              description: 'Sistem otomatis\nmemverifikasi\npembayaran dan slot\npesanan Anda secara\nlangsung.',
+              description: 'Sistem otomatis memverifikasi pembayaran dan slot pesanan Anda secara langsung.',
             ),
           ),
           SizedBox(width: 12),
@@ -34,7 +34,7 @@ class LandingFeatureCards extends StatelessWidget {
             child: _FeatureCard(
               iconAsset: 'assets/icons/clock.png',
               title: 'Real-time',
-              description: 'Jadwal yang\nditampilkan selalu\nakurat sesuai dengan\nketersediaan lapangan\nterkini.',
+              description: 'Jadwal yang ditampilkan selalu akurat sesuai dengan ketersediaan lapangan terkini.',
             ),
           ),
         ],
@@ -95,7 +95,7 @@ class _FeatureCard extends StatelessWidget {
             description,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 10.5,
+              fontSize: 13,
               fontWeight: FontWeight.w400,
               height: 1.45,
               color: AppColors.textSecondary,

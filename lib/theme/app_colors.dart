@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  static const Color primary = Color(0xFF0057B8);
+  static const Color primary = Color(0xFF0058BE);
   static const Color primarySoft = Color(0xFFD6E4FA); // latar ikon
-  static const Color background = Color(0xFFF8F7FF);
+  static const Color background = Color(0xFFF8F9FB);
   static const Color footerBackground = Color(0xFFF1F0FD);
   static const Color surface = Colors.white;
   static const Color border = Color(0xFFCBD0E0);
