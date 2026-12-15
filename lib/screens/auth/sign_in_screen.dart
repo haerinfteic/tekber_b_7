@@ -89,7 +89,15 @@ class _SignInScreenState extends State<SignInScreen> {
     }
   }
 
-  void _showComingSoon(String message) => _showMessage(message);
+    Future<void> _signInWithGoogle() async {
+    try {
+      await FasorService.signInWithGoogle();
+    } on AuthException catch (e) {
+      if (mounted) _showMessage(e.message);
+    } catch (e) {
+      if (mounted) _showMessage('Gagal masuk dengan Google: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -180,7 +188,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             height: 39,
                             radius: 4,
                             borderColor: AppColors.divider,
-                            onPressed: () => _showComingSoon('Sign in dengan Google belum diaktifkan. Gunakan Email/NRP dan password dulu.'),
+                            onPressed: () => _signInWithGoogle(),
                           ),
                           const SizedBox(height: 32),
                           Row(
