@@ -1,13 +1,17 @@
+// ignore_for_file: unused_element
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../widgets/app_footer.dart';
+import '../widgets/app_navbar.dart';
 
 // ignore: prefer_const_declarations
 final bool kOhUseDatabase = true;
 
 class OhColors {
   OhColors._();
-  static const bg = Color(0xFFF8FAFC);
+  static const bg = Color(0xFFF8F9FB);
   static const lavender = Color(0xFFF2F3FF);
   static const primary = Color(0xFF0058BE);
   static const ink = Color(0xFF131B2E);
@@ -87,7 +91,7 @@ class OhPageScaffold extends StatelessWidget {
       backgroundColor: OhColors.bg,
       body: Column(
         children: [
-          _OhNavBar(onLogo: onLogo, onBrowse: onBrowse, onProfile: onProfile),
+          const AppNavbar(showOrderHistory: true),
           Expanded(
             child: LayoutBuilder(
               builder: (context, box) => SingleChildScrollView(
@@ -96,7 +100,7 @@ class OhPageScaffold extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [child, const _OhFooter()],
+                    children: [child, const AppFooter()],
                   ),
                 ),
               ),
@@ -497,108 +501,126 @@ class _OrderCard extends StatelessWidget {
 
     final textColor = cancelled ? OhColors.muted : OhColors.ink;
 
-    final content = Container(
-      padding: const EdgeInsets.fromLTRB(24, 30, 24, 30),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: OhColors.line),
-        borderRadius: BorderRadius.circular(2),
-      ),
-      child: Row(
+    final actions = [
+      if (status == 'pending') ...[
+        _OutlineBtn(label: 'Bayar', color: OhColors.primary, onPressed: onPay),
+        _OutlineBtn(label: 'Batalkan', onPressed: onCancel),
+      ] else ...[
+        _OutlineBtn(label: 'Lihat Detail', onPressed: onDetail),
+        _OutlineBtn(
+          label: 'Pesan Lagi',
+          color: OhColors.primary,
+          onPressed: onReorder,
+        ),
+      ],
+    ];
+
+    // [narrow]: layar HP, huruf sedikit lebih kecil dan tombol di bawah.
+    Widget info(bool narrow) {
+      final detail = ohText(narrow ? 14 : 17, c: textColor);
+      Widget line(IconData icon, String text) => Row(
         children: [
-          SizedBox(
-            width: 171,
-            height: 99,
-            child: _Photo(fac['image_url'] as String?),
+          Icon(icon, size: narrow ? 15 : 17, color: OhColors.ink),
+          const SizedBox(width: 6),
+          Flexible(child: Text(text, style: detail)),
+        ],
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                color: bg,
+                child: Text(
+                  label,
+                  style: ohText(12, w: FontWeight.w600, c: fg),
+                ),
+              ),
+              Text(
+                '${b['booking_code']}',
+                style: ohText(12, c: OhColors.muted),
+              ),
+            ],
           ),
-          const SizedBox(width: 24),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      color: bg,
-                      child: Text(
-                        label,
-                        style: ohText(12, w: FontWeight.w600, c: fg),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        '${b['booking_code']}',
-                        overflow: TextOverflow.ellipsis,
-                        style: ohText(12, c: OhColors.muted),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  fac['name'] as String,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ohText(24, w: FontWeight.w600, c: textColor),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.calendar_today_outlined,
-                      size: 17,
-                      color: OhColors.ink,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(ohTanggal(date), style: ohText(17, c: textColor)),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    const Icon(Icons.schedule, size: 17, color: OhColors.ink),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${ohJam(b['start_hour'] as int)} - ${ohJam(b['end_hour'] as int)} WIB',
-                      style: ohText(17, c: textColor),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          const SizedBox(height: 6),
+          Text(
+            fac['name'] as String,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: ohText(narrow ? 18 : 24, w: FontWeight.w600, c: textColor),
           ),
-          const SizedBox(width: 16),
-          SizedBox(
-            width: 160,
-            child: Column(
-              children: [
-                if (status == 'pending') ...[
-                  _OutlineBtn(
-                    label: 'Bayar',
-                    color: OhColors.primary,
-                    onPressed: onPay,
-                  ),
-                  const SizedBox(height: 9),
-                  _OutlineBtn(label: 'Batalkan', onPressed: onCancel),
-                ] else ...[
-                  _OutlineBtn(label: 'Lihat Detail', onPressed: onDetail),
-                  const SizedBox(height: 9),
-                  _OutlineBtn(
-                    label: 'Pesan Lagi',
-                    color: OhColors.primary,
-                    onPressed: onReorder,
-                  ),
-                ],
-              ],
-            ),
+          const SizedBox(height: 6),
+          line(Icons.calendar_today_outlined, ohTanggal(date)),
+          const SizedBox(height: 6),
+          line(
+            Icons.schedule,
+            '${ohJam(b['start_hour'] as int)} - ${ohJam(b['end_hour'] as int)} WIB',
           ),
         ],
-      ),
+      );
+    }
+
+    final photo = _Photo(fac['image_url'] as String?);
+
+    final content = LayoutBuilder(
+      builder: (context, box) {
+        final narrow = box.maxWidth < 600;
+        return Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: narrow ? 16 : 24,
+            vertical: narrow ? 16 : 30,
+          ),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: OhColors.line),
+            borderRadius: BorderRadius.circular(2),
+          ),
+          child: narrow
+              ? Column(
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(width: 96, height: 72, child: photo),
+                        const SizedBox(width: 12),
+                        Expanded(child: info(true)),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(child: actions[0]),
+                        const SizedBox(width: 10),
+                        Expanded(child: actions[1]),
+                      ],
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    SizedBox(width: 171, height: 99, child: photo),
+                    const SizedBox(width: 24),
+                    Expanded(child: info(false)),
+                    const SizedBox(width: 16),
+                    SizedBox(
+                      width: 160,
+                      child: Column(
+                        children: [
+                          actions[0],
+                          const SizedBox(height: 9),
+                          actions[1],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+        );
+      },
     );
     return cancelled ? Opacity(opacity: 0.75, child: content) : content;
   }

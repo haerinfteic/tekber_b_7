@@ -49,6 +49,23 @@ class FasorApp extends StatelessWidget {
     return MaterialApp(
       title: 'FasorITS',
       debugShowCheckedModeBanner: false,
+      // Layar lebar: semua halaman jadi kolom tengah selebar desain (780px).
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        if (mq.size.width <= kDesignWidth) return child!;
+        return ColoredBox(
+          color: const Color(0xFFF2F3FF),
+          child: Center(
+            child: SizedBox(
+              width: kDesignWidth,
+              child: MediaQuery(
+                data: mq.copyWith(size: Size(kDesignWidth, mq.size.height)),
+                child: child!,
+              ),
+            ),
+          ),
+        );
+      },
       theme: _theme,
       navigatorKey: appNavigatorKey,
       onUnknownRoute: authFallbackRoute,
@@ -59,20 +76,17 @@ class FasorApp extends StatelessWidget {
         ResetPasswordScreen.routeName: (_) => const ResetPasswordScreen(),
         landingRoute: (_) => const LandingPage(),
 
-        ordersRoute: (context) => DesignScale(
-          child: OrderHistoryPage(
-            onPay: (id) => openBooking(context, id),
-            onDetail: (id) => openBooking(context, id),
-            onReorder: (facilityId) => openFacilityById(context, facilityId),
-            onLogo: () => Navigator.of(
-              context,
-            ).pushNamedAndRemoveUntil(landingRoute, (_) => false),
-            onBrowse: () => Navigator.of(
-              context,
-            ).pushNamed(DirektoriFasilitasPage.routeName),
-            onProfile: () =>
-                Navigator.of(context).pushNamed(AccountScreen.routeName),
-          ),
+        ordersRoute: (context) => OrderHistoryPage(
+          onPay: (id) => openBooking(context, id),
+          onDetail: (id) => openBooking(context, id),
+          onReorder: (facilityId) => openFacilityById(context, facilityId),
+          onLogo: () => Navigator.of(
+            context,
+          ).pushNamedAndRemoveUntil(landingRoute, (_) => false),
+          onBrowse: () =>
+              Navigator.of(context).pushNamed(DirektoriFasilitasPage.routeName),
+          onProfile: () =>
+              Navigator.of(context).pushNamed(AccountScreen.routeName),
         ),
         AccountScreen.routeName: (_) => const AccountScreen(),
         DeleteAccountScreen.routeName: (_) => const DeleteAccountScreen(),

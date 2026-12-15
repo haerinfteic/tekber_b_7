@@ -5,7 +5,6 @@ import '../theme/app_colors.dart';
 import '../widgets/app_footer.dart';
 import '../widgets/app_navbar.dart';
 import '../widgets/description_tab.dart';
-import '../widgets/design_scale.dart';
 import '../widgets/facility_image.dart';
 import '../widgets/info_list_card.dart';
 import '../widgets/reviews_tab.dart';
@@ -97,11 +96,7 @@ class _FacilityDetailScreenState extends State<FacilityDetailScreen> {
                 ],
               ),
             ),
-            // Footer develop didesain selebar 780px; skalakan agar muat di HP.
-            const FittedBox(
-              fit: BoxFit.fitWidth,
-              child: SizedBox(width: kDesignWidth, child: AppFooter()),
-            ),
+            const AppFooter(),
           ],
         ),
       ),

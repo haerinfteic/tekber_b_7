@@ -42,7 +42,7 @@ class _LandingPopularSportsState extends State<LandingPopularSports> {
                     Text(
                       'Temukan fasilitas olahraga yang paling sering dikunjungi',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: FontWeight.w400,
                         color: AppColors.textSecondary,
                       ),
@@ -59,7 +59,7 @@ class _LandingPopularSportsState extends State<LandingPopularSports> {
                     Text(
                       'Lihat Semua',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: FontWeight.w400,
                         color: AppColors.primary,
                       ),
@@ -86,7 +86,7 @@ class _LandingPopularSportsState extends State<LandingPopularSports> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Text(
                     'Gagal memuat cabang populer: ${snap.error}',
-                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                   ),
                 );
               }
@@ -153,7 +153,7 @@ class _SportCard extends StatelessWidget {
           Text(
             data.name,
             style: const TextStyle(
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: FontWeight.w400,
               color: AppColors.textPrimary,
             ),

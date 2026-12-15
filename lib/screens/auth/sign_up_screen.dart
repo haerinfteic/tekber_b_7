@@ -178,8 +178,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         onPressed: _signInWithGoogle,
                       ),
                       const SizedBox(height: 32),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           const Text(
                             'Already have an account? ',

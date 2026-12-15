@@ -84,7 +84,7 @@ class _LandingHeroSearchState extends State<LandingHeroSearch> {
       child: Column(
         children: [
           const Text(
-            'Fasor ITS – Booking Lapangan\nOnline',
+            'Fasor ITS – Booking Lapangan Online',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 32,
@@ -97,10 +97,10 @@ class _LandingHeroSearchState extends State<LandingHeroSearch> {
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 8),
             child: Text(
-              'Sistem terintegrasi untuk pemesanan fasilitas olahraga di ITS secara cepat, transparan,\ndan akurat.',
+              'Sistem terintegrasi untuk pemesanan fasilitas olahraga di ITS secara cepat, transparan, dan akurat.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 15,
                 fontWeight: FontWeight.w400,
                 height: 1.5,
                 color: AppColors.textSecondary,
@@ -168,7 +168,7 @@ class _LandingHeroSearchState extends State<LandingHeroSearch> {
                 Expanded(
                   flex: 3,
                   child: SizedBox(
-                    height: 40,
+                    height: 56,
                     child: ElevatedButton(
                       onPressed: _search,
                       style: ElevatedButton.styleFrom(
@@ -284,13 +284,16 @@ class _FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Align(
       alignment: Alignment.centerLeft,
-      child: Text(
-        label,
-        style: const TextStyle(
-          fontSize: 11,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          style: const TextStyle(
+          fontSize: 13,
           fontWeight: FontWeight.w400,
           color: AppColors.textPrimary,
         ),
+      ),
       ),
     );
   }
@@ -318,8 +321,9 @@ class _SelectBox extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(4),
       child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        // Cukup untuk dua baris teks; semua kotak sama tinggi.
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         decoration: BoxDecoration(
           color: AppColors.inputBg,
           borderRadius: BorderRadius.circular(4),
@@ -330,7 +334,8 @@ class _SelectBox extends StatelessWidget {
               child: Text(
                 hasValue ? value! : hint,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 13,
+                  height: 1.3,
                   fontWeight: FontWeight.w400,
                   color: hasValue ? AppColors.textPrimary : AppColors.textMuted,
                 ),
