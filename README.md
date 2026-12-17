@@ -1,6 +1,6 @@
 # FasorITS
 
-FasorITS (Fasilitas Olahraga ITS) adalah aplikasi reservasi fasilitas olahraga di lingkungan Institut Teknologi Sepuluh Nopember (ITS). Pengguna dapat mencari lapangan, memilih tanggal dan slot waktu secara real-time, membayar melalui QRIS, dan memantau riwayat pesanan dalam satu aplikasi.
+FasorITS (Fasilitas Olahraga ITS) merupakan aplikasi reservasi fasilitas olahraga di lingkungan Institut Teknologi Sepuluh Nopember (ITS). Pengguna dapat mencari lapangan, memilih tanggal dan slot waktu secara real-time, membayar melalui QRIS, dan memantau riwayat pesanan dalam satu aplikasi.
 
 Project ini dibuat untuk memenuhi Final Project mata kuliah Teknologi Berkembang, Departemen Sistem Informasi, ITS Surabaya.
 
