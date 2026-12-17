@@ -15,15 +15,30 @@ StreamSubscription<AuthState>? _recoverySubscription;
 /// Saat pengguna membuka link reset password dari email, Supabase mengirim
 /// event passwordRecovery; kita arahkan ke screen password baru.
 void listenPasswordRecovery() {
-  _recoverySubscription ??=
-      Supabase.instance.client.auth.onAuthStateChange.listen((state) {
+  final auth = Supabase.instance.client.auth;
+  var wasLoggedIn = auth.currentSession != null;
+
+  _recoverySubscription ??= auth.onAuthStateChange.listen((state) {
+    // Login Google: pindah ke landing saat user kembali dari browser.
+    final providers =
+        state.session?.user.appMetadata['providers'] as List<dynamic>?;
+    if (!wasLoggedIn &&
+        state.event == AuthChangeEvent.signedIn &&
+        (providers?.contains('google') ?? false)) {
+      appNavigatorKey.currentState?.pushNamedAndRemoveUntil(
+        '/landing',
+        (route) => false,
+      );
+    }
+    wasLoggedIn = state.session != null;
+
     if (state.event == AuthChangeEvent.passwordRecovery) {
       appNavigatorKey.currentState?.pushNamedAndRemoveUntil(
         ResetPasswordScreen.routeName,
         (route) => false,
       );
     }
-  });
+  }, onError: (Object error) => debugPrint('Auth error: $error'));
 }
 
 /// Dipakai sebagai MaterialApp.onUnknownRoute. Di web, link dari email dibuka

@@ -10,22 +10,23 @@ AppBar fasorAppBar({String? actionLabel, VoidCallback? onAction}) {
     elevation: 0,
     scrolledUnderElevation: 0,
     automaticallyImplyLeading: false,
-    toolbarHeight: 64,
+    toolbarHeight: 65,
+    shape: const Border(bottom: BorderSide(color: AppColors.cardBorder)),
     titleSpacing: 16,
     title: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Image.asset(
           'assets/images/logo_fasorits.png',
-          width: 32,
-          height: 32,
+          width: 40,
+          height: 40,
           filterQuality: FilterQuality.high,
         ),
         const SizedBox(width: 8),
         const Text(
           'FasorITS',
           style: TextStyle(
-            fontSize: 22,
+            fontSize: 20,
             fontWeight: FontWeight.w700,
             color: AppColors.primary,
           ),

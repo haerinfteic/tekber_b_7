@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/app_theme.dart';
+import 'account_menu_button.dart';
 
 /// Navbar atas. Di desain, halaman Sign In hanya menampilkan "Browse Facilities",
 /// sedangkan Sign Up menampilkan "Browse Facilities", "Order History" dan tombol "Sign In".
@@ -23,7 +24,13 @@ class AppNavbar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onOrderHistory;
   final VoidCallback? onSignIn;
 
-  bool get _loggedIn => Supabase.instance.client.auth.currentSession != null;
+  bool get _loggedIn {
+    try {
+      return Supabase.instance.client.auth.currentSession != null;
+    } catch (_) {
+      return false; // Supabase belum diinisialisasi (test).
+    }
+  }
 
   /// Halaman yang butuh login: kalau belum Sign In, arahkan ke Sign In.
   void _open(BuildContext context, String route) =>
@@ -49,7 +56,7 @@ class AppNavbar extends StatelessWidget implements PreferredSizeWidget {
         color: Colors.white,
         border: Border(bottom: BorderSide(color: AppColors.cardBorder)),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
           InkWell(
@@ -59,25 +66,25 @@ class AppNavbar extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 Image.asset(
                   'assets/images/logo_fasorits.png',
-                  width: 44,
-                  height: 44,
+                  width: 40,
+                  height: 40,
                   filterQuality: FilterQuality.high,
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 8),
                 const Text(
                   'FasorITS',
                   style: TextStyle(
                     color: AppColors.primary,
-                    fontSize: 22,
+                    fontSize: 20,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
             ),
           ),
-          const Spacer(),
-          // FittedBox supaya tidak overflow di layar HP yang sempit.
-          Flexible(
+          const SizedBox(width: 14),
+          // Menu memakai semua sisa lebar; baru mengecil kalau tidak muat.
+          Expanded(
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
@@ -90,14 +97,18 @@ class AppNavbar extends StatelessWidget implements PreferredSizeWidget {
                       onBrowseFacilities ?? () => _open(context, '/fasilitas'),
                     ),
                   if (showOrderHistory) ...[
-                    const SizedBox(width: 24),
+                    const SizedBox(width: 12),
                     _NavLink(
                       'Order History',
                       onOrderHistory ?? () => _open(context, '/orders'),
                     ),
                   ],
+                  if (_loggedIn) ...[
+                    const SizedBox(width: 12),
+                    const AccountMenuButton(),
+                  ],
                   if (showSignInButton) ...[
-                    const SizedBox(width: 24),
+                    const SizedBox(width: 12),
                     SizedBox(
                       height: 37,
                       width: 93,
@@ -139,7 +150,7 @@ class _NavLink extends StatelessWidget {
       onTap: onTap,
       child: Text(
         label,
-        style: const TextStyle(color: AppColors.textBody, fontSize: 14),
+        style: const TextStyle(color: AppColors.textBody, fontSize: 15),
       ),
     );
   }

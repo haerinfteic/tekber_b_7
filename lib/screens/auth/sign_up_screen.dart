@@ -75,6 +75,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
   }
 
+  Future<void> _signInWithGoogle() async {
+    try {
+      await FasorService.signInWithGoogle();
+    } on AuthException catch (e) {
+      if (mounted) _showMessage(e.message);
+    } catch (e) {
+      if (mounted) _showMessage('Gagal masuk dengan Google: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -165,11 +175,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       const SizedBox(height: 32),
                       GoogleButton(
                         label: 'Sign Up with Google',
-                        onPressed: () => _showMessage('Sign up dengan Google belum diaktifkan. Daftar dengan NRP/Email dulu.'),
+                        onPressed: _signInWithGoogle,
                       ),
                       const SizedBox(height: 32),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           const Text(
                             'Already have an account? ',

@@ -27,7 +27,7 @@ class LandingCampusInfo extends StatelessWidget {
                   child: const Text(
                     'INOVASI KAMPUS',
                     style: TextStyle(
-                      fontSize: 9,
+                      fontSize: 12,
                       fontWeight: FontWeight.w400,
                       color: AppColors.badgeText,
                     ),
@@ -47,7 +47,7 @@ class LandingCampusInfo extends StatelessWidget {
                 const Text(
                   'FasorITS memfasilitasi civitas akademika dan umum untuk mendapatkan akses ke fasilitas olahraga terbaik dengan transparansi penuh pada biaya dan jadwal penggunaan.',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w400,
                     height: 1.6,
                     color: AppColors.textSecondary,
@@ -114,7 +114,7 @@ class _StatItem extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontSize: 9,
+            fontSize: 12,
             fontWeight: FontWeight.w400,
             color: AppColors.textSecondary,
           ),

@@ -113,7 +113,7 @@ class PaymentColors {
   static const timerBg = Color(0xFFFFDAD6);
   static const timerText = Color(0xFF93000A);
   static const successBlue = Color(0xFF2170E4);
-  static const pageBg = Color(0xFFFAF8FF);
+  static const pageBg = Color(0xFFF8F9FB);
   static const imagePlaceholder = Color(0xFFDAE2FD);
 }
 

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Semua akses ke Supabase lewat satu file ini, supaya UI tinggal panggil
@@ -56,8 +57,13 @@ class FasorService {
 
   /// Login Google. Perlu provider Google diaktifkan di Supabase
   /// (Authentication > Sign In / Providers > Google).
-  static Future<bool> signInWithGoogle() =>
-      _db.auth.signInWithOAuth(OAuthProvider.google);
+  static Future<bool> signInWithGoogle() => _db.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo:
+            kIsWeb ? Uri.base.origin : 'id.ac.its.fasorits://login-callback',
+        authScreenLaunchMode:
+            kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication,
+      );
 
   static Future<void> signOut() => _db.auth.signOut();
 

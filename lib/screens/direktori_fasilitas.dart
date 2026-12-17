@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../services/supabase_service.dart';
+import '../widgets/app_footer.dart';
+import '../widgets/app_navbar.dart';
 
 const _bg = Color(0xFFF8F9FB);
 const _primary = Color(0xFF0058BE);
@@ -137,7 +139,7 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('FasorITS')),
+      appBar: const AppNavbar(showOrderHistory: true),
       backgroundColor: _bg,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -179,6 +181,7 @@ class _DirektoriFasilitasPageState extends State<DirektoriFasilitasPage> {
                     else
                       _grid(snap.data!),
                     const SizedBox(height: 48),
+                    const SizedBox(width: double.infinity, child: AppFooter()),
                   ],
                 ),
               ),
@@ -581,7 +584,11 @@ class _FacilityCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Rp', style: _ts(26, w: FontWeight.w500, h: 1.1)),
-            Row(
+            // Harga mengecil otomatis bila tidak muat di HP sempit.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
@@ -591,11 +598,13 @@ class _FacilityCard extends StatelessWidget {
                 Text('/jam', style: _ts(13, c: _muted)),
               ],
             ),
+                ),
           ],
         ),
       ),
+      const SizedBox(width: 16),
       SizedBox(
-        width: 150,
+        width: 136,
         height: 47,
         child: FilledButton(
           onPressed: onOpen,

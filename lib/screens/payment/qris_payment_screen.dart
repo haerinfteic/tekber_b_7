@@ -8,7 +8,6 @@ import '../../core/app_theme.dart';
 import '../../services/supabase_service.dart';
 import '../../widgets/app_footer.dart';
 import '../../widgets/app_navbar.dart';
-import '../../widgets/design_scale.dart';
 import 'payment_order.dart';
 import 'payment_success_screen.dart';
 
@@ -48,7 +47,8 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
       _loadBooking(args);
       return;
     }
-    _order = widget.order ?? (args is PaymentOrder ? args : PaymentOrder.demo());
+    _order =
+        widget.order ?? (args is PaymentOrder ? args : PaymentOrder.demo());
     _remaining = _computeRemaining();
     _startTimer();
   }
@@ -120,10 +120,9 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
     if (_paying) return;
 
     if (_order.isDemo) {
-      Navigator.of(context).pushReplacementNamed(
-        PaymentSuccessScreen.routeName,
-        arguments: _order,
-      );
+      Navigator.of(
+        context,
+      ).pushReplacementNamed(PaymentSuccessScreen.routeName, arguments: _order);
       return;
     }
 
@@ -178,8 +177,9 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                             _loading = true;
                             _loadError = null;
                           });
-                          final args =
-                              ModalRoute.of(context)?.settings.arguments;
+                          final args = ModalRoute.of(
+                            context,
+                          )?.settings.arguments;
                           if (args is String) _loadBooking(args);
                         },
                         child: const Text('Coba lagi'),
@@ -191,26 +191,29 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
       );
     }
 
-    return DesignScale(
-      designWidth: kPaymentCanvasWidth,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: const AppNavbar(showOrderHistory: true),
-        body: SafeArea(
-          top: false,
-          child: FooterScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 730),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildQrCard(),
-                      const SizedBox(height: 24),
-                      _SummaryCard(order: _order),
-                    ],
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: const AppNavbar(showOrderHistory: true),
+      body: SafeArea(
+        top: false,
+        child: FooterScrollView(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox(
+              width: kPaymentCanvasWidth,
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 730),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildQrCard(),
+                        const SizedBox(height: 24),
+                        _SummaryCard(order: _order),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -303,7 +306,11 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.schedule, size: 18, color: PaymentColors.timerText),
+            const Icon(
+              Icons.schedule,
+              size: 18,
+              color: PaymentColors.timerText,
+            ),
             const SizedBox(width: 6),
             Flexible(
               child: FittedBox(
@@ -324,7 +331,9 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                           children: [
                             TextSpan(
                               text: _countdownText,
-                              style: style.copyWith(fontWeight: FontWeight.w700),
+                              style: style.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ],
                         ),
@@ -341,8 +350,9 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
     return Center(
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final size =
-              constraints.maxWidth < 286 ? constraints.maxWidth : 286.0;
+          final size = constraints.maxWidth < 286
+              ? constraints.maxWidth
+              : 286.0;
           return SizedBox(
             width: size,
             height: size,
@@ -543,10 +553,7 @@ class _SummaryCard extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: _photo(),
-        ),
+        ClipRRect(borderRadius: BorderRadius.circular(4), child: _photo()),
         const SizedBox(width: 16),
         Expanded(
           child: Column(
