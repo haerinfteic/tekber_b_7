@@ -24,15 +24,15 @@ CRUD, anti double booking, verifikasi email, hapus akun, dan ERD dijelaskan di [
 
 ## Anggota Kelompok 7
 
-| No | Nama | NRP |
-|----|------|-----|
-| 1 | Pande Made Yonata Axel Eldrian | 5026241018 |
-| 2 | Riu Shandy Lintar Pratama | 5026241046 |
-| 3 | Pasha Avatar Ardan | 5026241066 |
-| 4 | Aiman Rediansyah Abd. Azis | 5026241068 |
-| 5 | Fayza Vicka Khairina | 5026241101 |
-| 6 | Anggraita Prabawati | 5026241103 |
-| 7 | Widda Farrah Kayla | 5026241119 |
+| No | Nama | NRP | Username Github |
+|----|------|-----|-----|
+| 1 | Pande Made Yonata Axel Eldrian | 5026241018 | - |
+| 2 | Riu Shandy Lintar Pratama | 5026241046 | - |
+| 3 | Pasha Avatar Ardan | 5026241066 | - |
+| 4 | Aiman Rediansyah Abd. Azis | 5026241068 | Aiman068
+| 5 | Fayza Vicka Khairina | 5026241101 | - |
+| 6 | Anggraita Prabawati | 5026241103 | - |
+| 7 | Widda Farrah Kayla | 5026241119 | - |
 
 ## Struktur Project
 
